@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HaruMemo.Link — สมุดบันทึก คลังรูปภาพ ปฏิทิน & ตารางงานพาสเทล</title>
-
-  <link rel="icon" href="https://media.discordapp.net/attachments/1079360985317515265/1228743328246403212/7b8118ac-1b6a-4433-9f46-a6d7d05560fd.jpg?ex=6adc33a6&is=6adae226&hm=468d0460e46e3eff153ae5148e62f9e71e58ff5e1ba2efd7a6f270f1f37ad718&=&format=webp&width=640&height=640" type="image/png">
   
   <!-- โหลด Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -378,9 +376,9 @@
 
           <!-- Quick Actions -->
           <div class="flex items-center gap-2 text-xs flex-wrap">
-            <button onclick="openModal('modal-cloud')" id="toolbar-cloud-btn" class="retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
-              <i data-lucide="cloud" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
-              <span id="toolbar-cloud-label">ซิงก์หลายคน (Cloud)</span>
+            <button onclick="openShareFriendsModal()" id="toolbar-share-btn" class="retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
+              <span id="toolbar-share-label">🤝 เชิญเพื่อน / สลับพื้นที่</span>
             </button>
             <button onclick="openAuthModal()" id="toolbar-account-btn" class="retro-btn bg-[#EBF4FF] border-[#5B8FD9] px-2.5 py-1 rounded-lg font-bold text-[#3A5A8C] flex items-center gap-1.5 hover:bg-[#DCEBFF]">
               <i data-lucide="mail" class="w-3.5 h-3.5 text-[#5B8FD9]"></i>
@@ -440,10 +438,26 @@
               <span id="profile-email-text">โหมดผู้เยี่ยมชม (Guest) • คลิกเพื่อเข้าสู่ระบบด้วยเมล</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6E94C7]"></i>
             </button>
-            <button onclick="openModal('modal-cloud')" id="profile-cloud-room-pill" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9F7EF] border-2 border-[#73C7A1] text-xs font-bold text-[#2E7D52] shadow-2xs">
-              <span>☁️ ห้องซิงก์ร่วมกัน:</span>
-              <span id="profile-cloud-room-name">default-room</span>
+            <button onclick="openShareFriendsModal()" id="profile-cloud-room-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9F7EF] border-2 border-[#73C7A1] hover:bg-[#D5F0E2] text-xs font-bold text-[#2E7D52] shadow-2xs transition-all">
+              <span>🤝 จัดการเพื่อนที่ซิงก์กัน</span>
             </button>
+          </div>
+
+          <!-- ==================== WORKSPACE SWITCHER BAR (ของฉัน vs ของเพื่อน) ==================== -->
+          <div id="workspace-switcher-container" class="mt-3 max-w-2xl mx-auto bg-white/95 border-2 border-[#B8D2F8] rounded-2xl p-2 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-center gap-1.5" id="workspace-switcher-pills">
+              <!-- Rendered dynamically by renderWorkspaceSwitcher() -->
+            </div>
+            <div id="viewing-friend-banner" class="hidden mt-2 pt-2 border-t border-dashed border-[#F7C6D9] flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+              <div class="flex items-center gap-1.5 text-[#9E476B] font-bold">
+                <span>👀 กำลังเปิดดูพื้นที่ของ:</span>
+                <span id="viewing-friend-email-label" class="underline">friend@gmail.com</span>
+                <span id="viewing-friend-perm-badge" class="px-2 py-0.5 rounded-full bg-[#FFE3EE] text-[#C94A7C] text-[10px]">สิทธิ์: ดูอย่างเดียว</span>
+              </div>
+              <button onclick="switchWorkspaceTarget(null)" class="px-2.5 py-1 rounded-lg bg-[#8BB8F8] hover:bg-[#76A9F5] text-white font-bold text-[11px]">
+                🏠 กลับพื้นที่ของฉัน
+              </button>
+            </div>
           </div>
 
           <!-- Quick Shortcut Circular Buttons -->
@@ -902,9 +916,9 @@
       <span>HaruMemo Quick Menu</span>
     </div>
     <div class="space-y-1 text-xs font-bold text-[#465369]">
-      <button onclick="openModal('modal-cloud'); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#E9F7EF] hover:bg-[#D5F0E2] flex items-center gap-2.5 text-left text-[#2E7D52]">
-        <i data-lucide="cloud" class="w-4 h-4 text-[#2E7D52]"></i>
-        <span>ซิงก์หลายคนพร้อมกัน (Cloud Sync)</span>
+      <button onclick="openShareFriendsModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#E9F7EF] hover:bg-[#D5F0E2] flex items-center gap-2.5 text-left text-[#2E7D52]">
+        <i data-lucide="users" class="w-4 h-4 text-[#2E7D52]"></i>
+        <span>เชิญเพื่อนผ่านอีเมล / สลับพื้นที่</span>
       </button>
       <button onclick="openAuthModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#EBF4FF] hover:bg-[#DCEBFF] flex items-center gap-2.5 text-left text-[#3A5A8C]">
         <i data-lucide="user-check" class="w-4 h-4 text-[#5B8FD9]"></i>
@@ -947,6 +961,65 @@
   <div id="toast-container" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== RETRO PASTEL MODALS ==================== -->
+
+  <!-- Modal: Email-to-Email Friend Sharing & Workspace Switcher -->
+  <div id="modal-share-friends" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">🤝 แชร์ฐานข้อมูล & ซิงก์กับอีเมลเพื่อน</span>
+        <button onclick="closeModal('modal-share-friends')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs overflow-y-auto text-[#465369]">
+        
+        <!-- Invite Friend Form -->
+        <div class="p-3.5 rounded-2xl bg-[#E9F7EF] border-2 border-[#73C7A1] space-y-2.5">
+          <p class="font-cute font-bold text-sm text-[#2E7D52]">✉️ เชิญเพื่อนเข้ามาเห็นแผนจัดการของฉัน</p>
+          <p class="text-[11px] text-[#3B6E52]">ใส่อีเมลของเพื่อน (เช่น นาย B) เพื่ออนุญาตให้เข้าถึงพื้นที่ข้อมูลของคุณได้เฉพาะคนที่ได้รับเชิญ</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="email" id="input-invite-friend-email" placeholder="อีเมลเพื่อน เช่น b@gmail.com" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border-2 border-[#A3D9B8] focus:border-[#4B9B76] focus:outline-none text-xs font-bold" />
+            <select id="input-invite-friend-perm" class="px-2.5 py-2 rounded-xl bg-white border-2 border-[#A3D9B8] font-bold text-xs text-[#2E7D52]">
+              <option value="edit">✏️ แก้ไขร่วมกันได้</option>
+              <option value="view">👀 ดูอย่างเดียว</option>
+            </select>
+          </div>
+
+          <button type="button" onclick="inviteFriendByEmail()" class="w-full retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] py-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>ส่งสิทธิ์ซิงก์ให้อีเมลนี้ทันที ✨</span>
+          </button>
+        </div>
+
+        <!-- Group 1: My Workspace & People I Invited -->
+        <div class="bg-white p-3.5 rounded-2xl border-2 border-[#DCE7F7] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-cute font-bold text-sm text-[#3A5A8C]">🏠 โซน 1: พื้นที่ของฉัน & เพื่อนที่ฉันอนุญาต</span>
+            <button onclick="switchWorkspaceTarget(null); closeModal('modal-share-friends');" class="px-2.5 py-1 rounded-lg bg-[#EBF4FF] text-[#3A5A8C] font-bold text-[11px] hover:bg-blue-100">
+              เปิดพื้นที่ของฉัน
+            </button>
+          </div>
+          <div id="my-invited-friends-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Group 2: Friends Who Shared With Me -->
+        <div class="bg-[#FFF4F8] p-3.5 rounded-2xl border-2 border-[#F7C6D9] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-cute font-bold text-sm text-[#9E476B]">👥 โซน 2: พื้นที่ของเพื่อนที่แชร์ให้ฉัน</span>
+            <span class="text-[10px] font-bold text-[#B86A8B]">คลิกเพื่อสลับไปดูแผนของเพื่อน</span>
+          </div>
+          <div id="shared-with-me-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Optional Cloud Sync Connection Footer -->
+        <div class="pt-2 border-t border-[#DCE7F7] flex items-center justify-between text-[11px] text-[#6E88AD]">
+          <span>ต้องการซิงก์ข้ามคนละเครื่องแบบเรียลไทม์?</span>
+          <button type="button" onclick="closeModal('modal-share-friends'); openModal('modal-cloud');" class="text-[#5B8FD9] font-bold hover:underline">
+            ☁️ ตั้งค่า Cloud Server
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Multi-User Cloud Sync Setup (Firebase Realtime Firestore) -->
   <div id="modal-cloud" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
@@ -1433,6 +1506,7 @@
     const AUTH_SESSION_KEY = 'haru_memo_active_email_v1';
     const SAVED_ACCOUNTS_KEY = 'haru_memo_saved_accounts_v1';
     const CLOUD_CONFIG_KEY = 'haru_memo_cloud_config_v1';
+    const SHARE_REGISTRY_KEY = 'haru_memo_email_shares_v1';
 
     const CATEGORIES = {
       dreams: { id: 'dreams', label: 'ความฝัน & ไอเดีย', short: 'Dreams', icon: '☁️', color: 'sky', badgeBg: 'bg-[#8BB8F8]', banner: 'sky' },
@@ -1765,6 +1839,7 @@
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let currentUserEmail = null;
+    let activeWorkspaceOwnerEmail = null; // null = viewing own workspace, string = viewing friend's workspace
     let dbInstance = null;
     let firestoreDb = null;
     let cloudUnsubscribe = null;
@@ -1777,6 +1852,215 @@
     let tempNoteImages = [];
     let tempAvatarDataUrl = '';
     let tempMediaCoverUrl = '';
+
+    // ==================== EMAIL-TO-EMAIL WORKSPACE SHARING & SWITCHER ====================
+    function getShareRegistry() {
+      try {
+        return JSON.parse(localStorage.getItem(SHARE_REGISTRY_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveShareRegistry(list) {
+      localStorage.setItem(SHARE_REGISTRY_KEY, JSON.stringify(list));
+    }
+
+    function getEffectiveTargetEmail() {
+      return activeWorkspaceOwnerEmail || currentUserEmail;
+    }
+
+    function getCurrentWorkspacePermission() {
+      if (!activeWorkspaceOwnerEmail || !currentUserEmail) return 'owner';
+      if (activeWorkspaceOwnerEmail === currentUserEmail) return 'owner';
+      const registry = getShareRegistry();
+      const rel = registry.find(r => r.ownerEmail === activeWorkspaceOwnerEmail && r.guestEmail === currentUserEmail);
+      return rel ? rel.permission : 'none';
+    }
+
+    function openShareFriendsModal() {
+      if (!currentUserEmail) {
+        showToast('กรุณาเข้าสู่ระบบด้วยอีเมลก่อนใช้งานระบบแชร์กับเพื่อน 📧', 'info');
+        openAuthModal();
+        return;
+      }
+      renderShareModalLists();
+      openModal('modal-share-friends');
+    }
+
+    function inviteFriendByEmail() {
+      if (!currentUserEmail) return showToast('กรุณาเข้าสู่ระบบด้วยอีเมลก่อน', 'error');
+      const friendEmail = document.getElementById('input-invite-friend-email').value.trim().toLowerCase();
+      const permission = document.getElementById('input-invite-friend-perm').value || 'edit';
+
+      if (!friendEmail || !friendEmail.includes('@')) {
+        return showToast('กรุณากรอกอีเมลของเพื่อนให้ถูกต้อง', 'error');
+      }
+      if (friendEmail === currentUserEmail) {
+        return showToast('ไม่สามารถเชิญอีเมลของตัวเองได้', 'info');
+      }
+
+      const registry = getShareRegistry();
+      const existing = registry.find(r => r.ownerEmail === currentUserEmail && r.guestEmail === friendEmail);
+      if (existing) {
+        existing.permission = permission;
+      } else {
+        registry.push({
+          id: 'shr-' + Date.now(),
+          ownerEmail: currentUserEmail,
+          guestEmail: friendEmail,
+          permission,
+          createdAt: getTodayISO()
+        });
+      }
+      saveShareRegistry(registry);
+
+      if (firestoreDb) {
+        try {
+          firestoreDb.collection('haruMemoShares').doc(`${currentUserEmail}__${friendEmail}`).set({
+            ownerEmail: currentUserEmail,
+            guestEmail: friendEmail,
+            permission,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (e) {
+          console.warn('Cloud share sync:', e);
+        }
+      }
+
+      document.getElementById('input-invite-friend-email').value = '';
+      renderShareModalLists();
+      renderWorkspaceSwitcher();
+      showToast(`เชิญ ${friendEmail} เข้าสู่พื้นที่ของคุณแล้ว 🤝✨`, 'success');
+    }
+
+    function removeFriendShare(shareId) {
+      const registry = getShareRegistry().filter(r => r.id !== shareId);
+      saveShareRegistry(registry);
+      renderShareModalLists();
+      renderWorkspaceSwitcher();
+      showToast('ยกเลิกสิทธิ์การซิงก์กับอีเมลนี้แล้ว', 'info');
+    }
+
+    function renderShareModalLists() {
+      const myInvitedEl = document.getElementById('my-invited-friends-list');
+      const sharedWithMeEl = document.getElementById('shared-with-me-list');
+      if (!myInvitedEl || !sharedWithMeEl) return;
+
+      const registry = getShareRegistry();
+      const myInvites = registry.filter(r => r.ownerEmail === currentUserEmail);
+      const sharedToMe = registry.filter(r => r.guestEmail === currentUserEmail);
+
+      if (myInvites.length === 0) {
+        myInvitedEl.innerHTML = `<p class="text-[11px] text-[#8A9BB5] italic">ยังไม่ได้เชิญเพื่อนคนไหน พิมพ์อีเมลเพื่อนด้านบนเพื่อแชร์พื้นที่ของคุณได้เลย</p>`;
+      } else {
+        myInvitedEl.innerHTML = myInvites.map(item => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F6FAFF] border border-[#DCE7F7]">
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-[#3A5A8C] truncate">📧 ${escapeHtml(item.guestEmail)}</div>
+              <div class="text-[10px] text-[#6E88AD]">สิทธิ์: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
+            </div>
+            <button onclick="removeFriendShare('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-[10px] font-bold shrink-0">
+              ยกเลิกสิทธิ์
+            </button>
+          </div>
+        `).join('');
+      }
+
+      if (sharedToMe.length === 0) {
+        sharedWithMeEl.innerHTML = `<p class="text-[11px] text-[#B86A8B] italic">ยังไม่มีเพื่อนแชร์พื้นที่มาให้คุณ (เมื่อเพื่อนใส่อีเมลของคุณ จะขึ้นปุ่มกดเข้าดูที่นี่ทันที)</p>`;
+      } else {
+        sharedWithMeEl.innerHTML = sharedToMe.map(item => {
+          const isViewing = activeWorkspaceOwnerEmail === item.ownerEmail;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border-2 ${isViewing ? 'border-[#E57FA6]' : 'border-[#FAD8E6]'}">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-[#9E476B] truncate">👤 ฐานข้อมูลของ: ${escapeHtml(item.ownerEmail)}</div>
+                <div class="text-[10px] text-[#B86A8B]">สิทธิ์ของคุณ: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
+              </div>
+              <button onclick="switchWorkspaceTarget('${escapeHtml(item.ownerEmail)}'); closeModal('modal-share-friends');" class="px-3 py-1.5 rounded-xl ${isViewing ? 'bg-[#E57FA6] text-white' : 'bg-[#FFE3EE] hover:bg-[#FFD1E3] text-[#9E476B]'} font-bold text-[11px] shrink-0">
+                ${isViewing ? 'กำลังเปิดดูอยู่' : 'กดเข้าพื้นที่เพื่อน →'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderWorkspaceSwitcher() {
+      const container = document.getElementById('workspace-switcher-container');
+      const pillsEl = document.getElementById('workspace-switcher-pills');
+      const bannerEl = document.getElementById('viewing-friend-banner');
+      if (!container || !pillsEl) return;
+
+      if (!currentUserEmail) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+
+      const registry = getShareRegistry();
+      const sharedToMe = registry.filter(r => r.guestEmail === currentUserEmail);
+
+      const isMyOwnActive = !activeWorkspaceOwnerEmail || activeWorkspaceOwnerEmail === currentUserEmail;
+      let html = `
+        <button onclick="switchWorkspaceTarget(null)" class="px-3 py-1.5 rounded-xl text-xs font-cute font-bold flex items-center gap-1.5 transition-all ${isMyOwnActive ? 'bg-[#8BB8F8] text-white border-2 border-[#5B8FD9] shadow-2xs' : 'bg-[#F2F7FF] text-[#3A5A8C] border border-[#DCE7F7] hover:border-[#8BB8F8]'}">
+          <span>🏠 พื้นที่ของฉัน</span>
+          <span class="text-[10px] opacity-90">(${escapeHtml(currentUserEmail.split('@')[0])})</span>
+        </button>
+      `;
+
+      sharedToMe.forEach(item => {
+        const isActive = activeWorkspaceOwnerEmail === item.ownerEmail;
+        html += `
+          <button onclick="switchWorkspaceTarget('${escapeHtml(item.ownerEmail)}')" class="px-3 py-1.5 rounded-xl text-xs font-cute font-bold flex items-center gap-1.5 transition-all ${isActive ? 'bg-[#F9B8D0] text-white border-2 border-[#C94A7C] shadow-2xs' : 'bg-[#FFF0F6] text-[#9E476B] border border-[#FAD8E6] hover:border-[#E57FA6]'}">
+            <span>👥 ของ ${escapeHtml(item.ownerEmail.split('@')[0])}</span>
+            <span class="text-[10px] opacity-90">(${item.permission === 'edit' ? 'แก้ไขได้' : 'ดูแผน'})</span>
+          </button>
+        `;
+      });
+
+      html += `
+        <button onclick="openShareFriendsModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#E9F7EF] hover:bg-[#D5F0E2] text-[#2E7D52] border border-[#A3D9B8] flex items-center gap-1">
+          <span>+ เชิญเพื่อน</span>
+        </button>
+      `;
+
+      pillsEl.innerHTML = html;
+
+      if (!isMyOwnActive) {
+        const perm = getCurrentWorkspacePermission();
+        bannerEl.classList.remove('hidden');
+        document.getElementById('viewing-friend-email-label').textContent = activeWorkspaceOwnerEmail;
+        document.getElementById('viewing-friend-perm-badge').textContent = perm === 'edit' ? 'สิทธิ์: ✏️ แก้ไขร่วมกันได้' : 'สิทธิ์: 👀 ดูแผนงานอย่างเดียว';
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+    }
+
+    async function switchWorkspaceTarget(ownerEmail) {
+      if (!ownerEmail || ownerEmail === currentUserEmail) {
+        activeWorkspaceOwnerEmail = null;
+      } else {
+        const registry = getShareRegistry();
+        const allowed = registry.find(r => r.ownerEmail === ownerEmail && r.guestEmail === currentUserEmail);
+        if (!allowed) {
+          return showToast('คุณยังไม่ได้รับสิทธิ์เข้าถึงพื้นที่ของอีเมลนี้', 'error');
+        }
+        activeWorkspaceOwnerEmail = ownerEmail;
+      }
+
+      await loadStateFromDB();
+      initCloudSyncIfConfigured();
+      renderWorkspaceSwitcher();
+      renderAll();
+
+      if (activeWorkspaceOwnerEmail) {
+        showToast(`สลับมาดูพื้นที่จัดการของ ${activeWorkspaceOwnerEmail} แล้ว 👥`, 'success');
+      } else {
+        showToast('กลับมาที่พื้นที่จัดการของฉันแล้ว 🏠', 'info');
+      }
+    }
 
     // ==================== MULTI-USER CLOUD SYNC (FIREBASE FIRESTORE REALTIME) ====================
     function getCloudSettings() {
@@ -1791,9 +2075,6 @@
       const cfg = getCloudSettings();
       const badgeLabel = document.getElementById('db-sync-label');
       const badgeDot = document.getElementById('db-sync-dot');
-      const roomPill = document.getElementById('profile-cloud-room-pill');
-      const roomNameEl = document.getElementById('profile-cloud-room-name');
-      const toolbarCloudLabel = document.getElementById('toolbar-cloud-label');
 
       if (cfg && cfg.firebaseConfig && cfg.firebaseConfig.projectId) {
         document.getElementById('input-cloud-room').value = cfg.roomId || '';
@@ -1804,7 +2085,8 @@
             firebase.initializeApp(cfg.firebaseConfig);
           }
           firestoreDb = firebase.firestore();
-          const activeRoom = (cfg.roomId || currentUserEmail || 'default-shared-room').trim().toLowerCase();
+          const targetEmail = getEffectiveTargetEmail();
+          const activeRoom = (targetEmail || cfg.roomId || 'default-shared-room').trim().toLowerCase();
 
           if (cloudUnsubscribe) cloudUnsubscribe();
           cloudUnsubscribe = firestoreDb.collection('haruMemoWorkspaces').doc(activeRoom)
@@ -1822,11 +2104,8 @@
               }
             });
 
-          if (badgeLabel) badgeLabel.textContent = `Cloud Sync ออนไลน์ (${activeRoom})`;
+          if (badgeLabel) badgeLabel.textContent = `Cloud Sync (${activeRoom})`;
           if (badgeDot) badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping';
-          if (roomPill) roomPill.classList.remove('hidden');
-          if (roomNameEl) roomNameEl.textContent = activeRoom;
-          if (toolbarCloudLabel) toolbarCloudLabel.textContent = `ห้อง: ${activeRoom}`;
         } catch (err) {
           console.error('Firebase Init Error:', err);
           if (badgeLabel) badgeLabel.textContent = 'Cloud Config ผิดพลาด (ใช้ Local)';
@@ -1839,8 +2118,6 @@
         }
         if (badgeLabel) badgeLabel.textContent = 'IndexedDB พร้อมใช้งาน';
         if (badgeDot) badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-        if (roomPill) roomPill.classList.add('hidden');
-        if (toolbarCloudLabel) toolbarCloudLabel.textContent = 'ซิงก์หลายคน (Cloud)';
       }
     }
 
@@ -1848,7 +2125,8 @@
       if (!firestoreDb || isApplyingCloudSnapshot) return;
       const cfg = getCloudSettings();
       if (!cfg) return;
-      const activeRoom = (roomOverride || cfg.roomId || currentUserEmail || 'default-shared-room').trim().toLowerCase();
+      const targetEmail = getEffectiveTargetEmail();
+      const activeRoom = (roomOverride || targetEmail || cfg.roomId || 'default-shared-room').trim().toLowerCase();
       try {
         firestoreDb.collection('haruMemoWorkspaces').doc(activeRoom).set({
           payload: JSON.stringify(state),
@@ -1949,8 +2227,9 @@
 
     async function loadStateFromDB() {
       currentUserEmail = localStorage.getItem(AUTH_SESSION_KEY) || null;
-      const dbKey = getStorageKeyForAccount(currentUserEmail);
-      const lsKey = getFallbackLsKeyForAccount(currentUserEmail);
+      const targetEmail = getEffectiveTargetEmail();
+      const dbKey = getStorageKeyForAccount(targetEmail);
+      const lsKey = getFallbackLsKeyForAccount(targetEmail);
 
       try {
         if (!dbInstance) dbInstance = await openIndexedDB();
@@ -1962,18 +2241,18 @@
             if (req.result) {
               state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...req.result };
             } else {
-              const legacyReq = !currentUserEmail ? store.get('appState') : null;
+              const legacyReq = !targetEmail ? store.get('appState') : null;
               if (legacyReq) {
                 legacyReq.onsuccess = () => {
                   if (legacyReq.result) {
                     state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...legacyReq.result };
                   } else {
-                    state = createFreshStateForEmail(currentUserEmail);
+                    state = createFreshStateForEmail(targetEmail);
                   }
                   resolve();
                 };
                 legacyReq.onerror = () => {
-                  state = createFreshStateForEmail(currentUserEmail);
+                  state = createFreshStateForEmail(targetEmail);
                   resolve();
                 };
                 return;
@@ -1982,13 +2261,13 @@
               if (fallback) {
                 state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(fallback) };
               } else {
-                state = createFreshStateForEmail(currentUserEmail);
+                state = createFreshStateForEmail(targetEmail);
               }
             }
             resolve();
           };
           req.onerror = () => {
-            state = createFreshStateForEmail(currentUserEmail);
+            state = createFreshStateForEmail(targetEmail);
             resolve();
           };
         });
@@ -1997,7 +2276,7 @@
         if (fallback) {
           state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(fallback) };
         } else {
-          state = createFreshStateForEmail(currentUserEmail);
+          state = createFreshStateForEmail(targetEmail);
         }
       }
     }
@@ -2014,8 +2293,15 @@
 
     function saveState() {
       updateStats();
-      const dbKey = getStorageKeyForAccount(currentUserEmail);
-      const lsKey = getFallbackLsKeyForAccount(currentUserEmail);
+      const perm = getCurrentWorkspacePermission();
+      if (perm === 'view') {
+        showToast('คุณอยู่ในโหมด "ดูอย่างเดียว" ของเพื่อน (ไม่บันทึกทับต้นฉบับ)', 'info');
+        return;
+      }
+
+      const targetEmail = getEffectiveTargetEmail();
+      const dbKey = getStorageKeyForAccount(targetEmail);
+      const lsKey = getFallbackLsKeyForAccount(targetEmail);
       try {
         if (dbInstance) {
           const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
@@ -2038,13 +2324,14 @@
 
       if (currentUserEmail) {
         if (toolbarLabel) toolbarLabel.textContent = currentUserEmail;
-        if (profileEmailText) profileEmailText.textContent = `เข้าสู่ระบบแล้ว: ${currentUserEmail} (บันทึกแยกตามเมลนี้)`;
-        if (statusMsg) statusMsg.textContent = `บัญชี: ${currentUserEmail} • เก็บข้อมูลและรูปภาพแยกตามอีเมลอัตโนมัติ`;
+        if (profileEmailText) profileEmailText.textContent = `บัญชีของฉัน: ${currentUserEmail}`;
+        if (statusMsg) statusMsg.textContent = `บัญชี: ${currentUserEmail} • รองรับแชร์และสลับพื้นที่กับอีเมลเพื่อนได้ทันที`;
       } else {
         if (toolbarLabel) toolbarLabel.textContent = 'เข้าสู่ระบบด้วยเมล';
         if (profileEmailText) profileEmailText.textContent = 'โหมดผู้เยี่ยมชม (Guest) • คลิกเพื่อเข้าสู่ระบบด้วยเมล';
-        if (statusMsg) statusMsg.textContent = 'พร้อมใช้งานจริง 100% • โหมดผู้เยี่ยมชม (เข้าสู่ระบบด้วยเมลเพื่อแยกพื้นที่บันทึกได้)';
+        if (statusMsg) statusMsg.textContent = 'พร้อมใช้งานจริง 100% • โหมดผู้เยี่ยมชม (เข้าสู่ระบบด้วยเมลเพื่อแชร์กับเพื่อนได้)';
       }
+      renderWorkspaceSwitcher();
     }
 
     function openAuthModal() {
@@ -2098,6 +2385,7 @@
 
       localStorage.setItem(AUTH_SESSION_KEY, emailInput);
       currentUserEmail = emailInput;
+      activeWorkspaceOwnerEmail = null;
       await loadStateFromDB();
 
       if (displayName) {
@@ -2118,6 +2406,7 @@
       const normalized = email.trim().toLowerCase();
       localStorage.setItem(AUTH_SESSION_KEY, normalized);
       currentUserEmail = normalized;
+      activeWorkspaceOwnerEmail = null;
       await loadStateFromDB();
       registerSavedAccount(normalized, state.profile.name);
       updateAccountUI();
@@ -2130,6 +2419,7 @@
     async function logoutEmailAccount() {
       localStorage.removeItem(AUTH_SESSION_KEY);
       currentUserEmail = null;
+      activeWorkspaceOwnerEmail = null;
       await loadStateFromDB();
       updateAccountUI();
       renderAll();
