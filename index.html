@@ -240,10 +240,22 @@
             </div>
           </div>
 
+          <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">รหัสผ่านบัญชี (Password) *</label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-[#8BB8F8] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="login-input-password" required minlength="4" placeholder="ตั้งรหัสผ่านสำหรับสมัครใหม่ หรือกรอกรหัสผ่านเดิม" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold text-[#465369]" />
+              <button type="button" onclick="togglePasswordVisibility('login-input-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A9BB5] hover:text-[#5B8FD9]" title="แสดง/ซ่อนรหัสผ่าน">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-[10px] text-[#6E88AD] mt-1">🔒 หากเป็นอีเมลใหม่ ระบบจะผูกอีเมลนี้เข้ากับรหัสผ่านและเครื่องนี้เพื่อป้องกันการแอบอ้างเข้าบัญชี</p>
+          </div>
+
           <div class="flex items-center justify-between text-[11px] text-[#6E88AD]">
             <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
               <input type="checkbox" id="login-remember-check" checked class="rounded text-[#5B8FD9]" />
-              <span>จดจำอีเมลนี้ไว้ในเครื่อง</span>
+              <span>จดจำอีเมลไว้กับเครื่องนี้ (Trusted Device)</span>
             </label>
             <!-- แสดงปุ่มตั้งค่า Cloud เฉพาะอีเมล pcx1tv123@gmail.com เท่านั้น -->
             <button type="button" id="login-cloud-setup-btn" onclick="openCloudSettingsIfAuthorized()" class="hidden text-[#5B8FD9] hover:underline font-bold">
@@ -252,8 +264,8 @@
           </div>
 
           <button type="submit" id="login-submit-btn" class="w-full retro-btn bg-gradient-to-r from-[#8BB8F8] to-[#74A7F2] hover:from-[#76A9F5] hover:to-[#5F96EA] text-white border-[#5B8FD9] py-2.5 rounded-xl font-cute font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
-            <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
-            <span>เข้าสู่ระบบ</span>
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>เข้าสู่ระบบ / ลงทะเบียนบัญชี</span>
           </button>
         </form>
 
@@ -261,10 +273,10 @@
         <div id="login-screen-saved-accounts" class="hidden space-y-2 pt-1">
           <div class="flex items-center gap-2">
             <div class="h-[1px] flex-1 bg-[#DCE7F7]"></div>
-            <span class="text-[11px] font-bold text-[#8A9BB5]">บัญชีที่เคยเข้าใช้งาน</span>
+            <span class="text-[11px] font-bold text-[#8A9BB5]">บัญชีที่ยืนยันและจดจำไว้กับเครื่องนี้</span>
             <div class="h-[1px] flex-1 bg-[#DCE7F7]"></div>
           </div>
-          <div id="login-screen-accounts-list" class="space-y-1.5 max-h-32 overflow-y-auto pr-1"></div>
+          <div id="login-screen-accounts-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Guest Mode Entry Button -->
@@ -1141,23 +1153,31 @@
         </div>
 
         <div class="space-y-2.5 bg-white p-3.5 rounded-2xl border-2 border-[#DCE7F7]">
-          <p class="font-cute font-bold text-sm text-[#3A5A8C]">✨ เปลี่ยนบัญชีอีเมล</p>
+          <p class="font-cute font-bold text-sm text-[#3A5A8C]">✨ เปลี่ยนบัญชีหรือลงทะเบียนอีเมล</p>
           <div>
             <label class="block font-bold text-[#5B8FD9] mb-1">อีเมล (Email) *</label>
             <input type="email" id="input-auth-email" placeholder="name@gmail.com" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold" />
           </div>
           <div>
+            <label class="block font-bold text-[#5B8FD9] mb-1">รหัสผ่านบัญชี (Password) *</label>
+            <input type="password" id="input-auth-password" minlength="4" placeholder="กรอกรหัสผ่านของอีเมลนี้ (ขั้นต่ำ 4 ตัวอักษร)" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-semibold" />
+          </div>
+          <div>
             <label class="block font-bold text-[#5B8FD9] mb-1">ชื่อที่แสดง (ไม่บังคับ)</label>
             <input type="text" id="input-auth-displayname" placeholder="ระบุชื่อที่ต้องการแสดง" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm" />
           </div>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-[11px] text-[#6E88AD]">
+            <input type="checkbox" id="input-auth-remember" checked class="rounded text-[#5B8FD9]" />
+            <span>จดจำบัญชีนี้ไว้กับเครื่องนี้</span>
+          </label>
           <button onclick="loginWithEmail()" class="w-full retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5">
-            <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>เข้าสู่ระบบด้วยอีเมลนี้</span>
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>ยืนยันรหัสผ่านและเข้าสู่ระบบ</span>
           </button>
         </div>
 
         <div id="saved-accounts-section" class="space-y-2">
-          <p class="font-bold text-[#5B8FD9]">📂 บัญชีที่บันทึกไว้ในเครื่อง</p>
+          <p class="font-bold text-[#5B8FD9]">📂 บัญชีที่จดจำไว้ในเครื่องนี้</p>
           <div id="saved-accounts-list" class="space-y-1.5"></div>
         </div>
       </div>
@@ -1566,6 +1586,7 @@
     const FALLBACK_LS_KEY = 'haru_memo_gallery_fallback_v2';
     const AUTH_SESSION_KEY = 'haru_memo_active_email_v1';
     const SAVED_ACCOUNTS_KEY = 'haru_memo_saved_accounts_v1';
+    const DEVICE_TOKEN_KEY = 'haru_memo_trusted_device_id_v1';
     const CLOUD_CONFIG_KEY = 'haru_memo_cloud_config_v1';
 
     // อีเมลผู้ดูแลระบบที่ได้รับสิทธิ์มองเห็นและตั้งค่า Cloud เท่านั้น
@@ -2776,23 +2797,129 @@
       }
     }
 
-    function registerSavedAccount(email, displayName, password = null) {
+    function getOrCreateDeviceId() {
+      let devId = localStorage.getItem(DEVICE_TOKEN_KEY);
+      if (!devId) {
+        devId = 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(DEVICE_TOKEN_KEY, devId);
+      }
+      return devId;
+    }
+
+    async function hashAccountPassword(email, password) {
+      const normalized = `${email.trim().toLowerCase()}::${password}`;
+      if (window.crypto && window.crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(normalized);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(normalized)));
+    }
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btnEl.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i>`;
+      } else {
+        input.type = 'password';
+        btnEl.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i>`;
+      }
+      lucide.createIcons();
+    }
+
+    async function verifyOrRegisterEmailAccount(email, plainPassword) {
       const normalized = email.trim().toLowerCase();
-      const accounts = getSavedAccounts();
+      if (!normalized || !normalized.includes('@')) {
+        return { ok: false, error: 'กรุณากรอกรูปแบบอีเมลให้ถูกต้อง' };
+      }
+      if (!plainPassword || plainPassword.length < 4) {
+        return { ok: false, error: 'กรุณากรอกรหัสผ่านอย่างน้อย 4 ตัวอักษร' };
+      }
+
+      const passHash = await hashAccountPassword(normalized, plainPassword);
+      const deviceId = getOrCreateDeviceId();
+
+      // ตรวจสอบบัญชีจาก Cloud (Firebase Firestore) เป็นหลัก เพื่อป้องกันการสวมรอยอีเมลจากเครื่องอื่น
+      if (firestoreDb) {
+        try {
+          const accRef = firestoreDb.collection('registered_accounts').doc(normalized);
+          const accSnap = await accRef.get();
+
+          if (accSnap.exists) {
+            const data = accSnap.data();
+            if (data.passwordHash && data.passwordHash !== passHash) {
+              return {
+                ok: false,
+                error: 'รหัสผ่านไม่ถูกต้อง! อีเมลนี้ถูกลงทะเบียนไว้แล้ว ไม่สามารถเข้าใช้งานโดยไม่มีรหัสผ่านได้'
+              };
+            }
+            await accRef.set({
+              lastLoginAt: Date.now(),
+              trustedDevices: firebase.firestore.FieldValue.arrayUnion(deviceId)
+            }, { merge: true });
+            return { ok: true, isNew: false, passHash, deviceId };
+          } else {
+            await accRef.set({
+              email: normalized,
+              passwordHash: passHash,
+              trustedDevices: [deviceId],
+              createdAt: Date.now(),
+              lastLoginAt: Date.now()
+            });
+            return { ok: true, isNew: true, passHash, deviceId };
+          }
+        } catch (err) {
+          console.warn('Cloud account check fallback:', err);
+        }
+      }
+
+      // ตรวจสอบจากฐานข้อมูลในเครื่องกรณีใช้งานออฟไลน์
+      const localAccounts = getSavedAccounts();
+      const existingLocal = localAccounts.find(a => a.email === normalized);
+      if (existingLocal && existingLocal.passHash && existingLocal.passHash !== passHash) {
+        return { ok: false, error: 'รหัสผ่านสำหรับอีเมลนี้ไม่ถูกต้อง' };
+      }
+      return { ok: true, isNew: !existingLocal, passHash, deviceId };
+    }
+
+    function registerSavedAccount(email, displayName, passHash = '', rememberOnDevice = true) {
+      const normalized = email.trim().toLowerCase();
+      let accounts = getSavedAccounts();
+      if (!rememberOnDevice) {
+        accounts = accounts.filter(a => a.email !== normalized);
+        localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts));
+        return;
+      }
+
+      const deviceId = getOrCreateDeviceId();
       const existing = accounts.find(a => a.email === normalized);
       if (existing) {
         if (displayName) existing.displayName = displayName;
-        if (password) existing.password = password;
+        if (passHash) existing.passHash = passHash;
+        existing.deviceId = deviceId;
         existing.lastLogin = `${getTodayISO()} ${getThailandTimeShort()}`;
       } else {
         accounts.unshift({
           email: normalized,
           displayName: displayName || normalized.split('@')[0],
-          password: password || '',
+          passHash: passHash || '',
+          deviceId,
           lastLogin: `${getTodayISO()} ${getThailandTimeShort()}`
         });
       }
       localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function forgetSavedAccountOnDevice(email) {
+      const normalized = email.trim().toLowerCase();
+      const accounts = getSavedAccounts().filter(a => a.email !== normalized);
+      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts));
+      renderSavedAccountsList();
+      renderLoginScreenSavedAccounts();
+      showToast(`ลบบัญชี ${normalized} ออกจากรายการจดจำในเครื่องนี้แล้ว`, 'info');
     }
 
     function openIndexedDB() {
@@ -2915,6 +3042,7 @@
         logoutBtn.classList.add('hidden');
       }
       document.getElementById('input-auth-email').value = '';
+      document.getElementById('input-auth-password').value = '';
       document.getElementById('input-auth-displayname').value = '';
       renderSavedAccountsList();
       openModal('modal-auth');
@@ -2923,34 +3051,47 @@
     function renderSavedAccountsList() {
       const container = document.getElementById('saved-accounts-list');
       const accounts = getSavedAccounts();
+      const currentDev = getOrCreateDeviceId();
       if (accounts.length === 0) {
-        container.innerHTML = `<p class="text-[11px] text-[#8A9BB5] italic">ยังไม่มีบัญชีอีเมลที่บันทึกไว้</p>`;
+        container.innerHTML = `<p class="text-[11px] text-[#8A9BB5] italic">ยังไม่มีบัญชีอีเมลที่จดจำไว้ในเครื่องนี้</p>`;
         return;
       }
 
       container.innerHTML = accounts.map(acc => {
         const isCurrent = currentUserEmail === acc.email;
+        const isVerifiedDevice = !!acc.passHash && (!acc.deviceId || acc.deviceId === currentDev);
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 ${isCurrent ? 'bg-[#EBF4FF] border-[#5B8FD9]' : 'bg-[#FFFDF8] border-[#DCE7F7] hover:border-[#8BB8F8]'}">
             <button type="button" onclick="switchToEmailAccount('${escapeHtml(acc.email)}')" class="flex-1 text-left min-w-0">
-              <div class="font-bold text-xs text-[#3A5A8C] truncate">📧 ${escapeHtml(acc.email)}</div>
-              <div class="text-[10px] text-[#6E88AD]">${escapeHtml(acc.displayName || '')} • ใช้งานล่าสุด ${escapeHtml(acc.lastLogin || '')}</div>
+              <div class="font-bold text-xs text-[#3A5A8C] truncate flex items-center gap-1">
+                <span>${isVerifiedDevice ? '🔐' : '📧'} ${escapeHtml(acc.email)}</span>
+              </div>
+              <div class="text-[10px] text-[#6E88AD]">${escapeHtml(acc.displayName || '')} • ${isVerifiedDevice ? 'จดจำกับเครื่องนี้แล้ว' : 'ต้องยืนยันรหัสผ่าน'}</div>
             </button>
-            ${isCurrent
-              ? `<span class="px-2 py-0.5 rounded-full bg-[#5B8FD9] text-white text-[10px] font-bold shrink-0">ใช้งานอยู่</span>`
-              : `<button type="button" onclick="switchToEmailAccount('${escapeHtml(acc.email)}')" class="px-2.5 py-1 rounded-lg bg-white border border-[#8BB8F8] text-[#3A5A8C] text-[11px] font-bold hover:bg-blue-50 shrink-0">สลับบัญชี</button>`
-            }
+            <div class="flex items-center gap-1 shrink-0">
+              ${isCurrent
+                ? `<span class="px-2 py-0.5 rounded-full bg-[#5B8FD9] text-white text-[10px] font-bold">ใช้งานอยู่</span>`
+                : `<button type="button" onclick="switchToEmailAccount('${escapeHtml(acc.email)}')" class="px-2.5 py-1 rounded-lg bg-white border border-[#8BB8F8] text-[#3A5A8C] text-[11px] font-bold hover:bg-blue-50">สลับบัญชี</button>`
+              }
+              <button type="button" onclick="forgetSavedAccountOnDevice('${escapeHtml(acc.email)}')" class="p-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500" title="ลบบัญชีออกจากเครื่องนี้">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
+      lucide.createIcons();
     }
 
     async function loginWithEmail() {
       const emailInput = document.getElementById('input-auth-email').value.trim().toLowerCase();
+      const passwordInput = document.getElementById('input-auth-password').value;
       const displayName = document.getElementById('input-auth-displayname').value.trim();
+      const rememberDevice = document.getElementById('input-auth-remember')?.checked ?? true;
 
-      if (!emailInput || !emailInput.includes('@')) {
-        return showToast('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง', 'error');
+      const authResult = await verifyOrRegisterEmailAccount(emailInput, passwordInput);
+      if (!authResult.ok) {
+        return showToast(authResult.error, 'error');
       }
 
       if (activeSpaceType === 'project' && activeProjectId) {
@@ -2968,29 +3109,42 @@
         state.profile.name = displayName;
         state.profile.handle = `${emailInput} • พื้นที่ส่วนตัว`;
       }
-      registerSavedAccount(emailInput, state.profile.name);
+      registerSavedAccount(emailInput, state.profile.name, authResult.passHash, rememberDevice);
       saveState();
 
       updateAccountUI();
       initCloudSyncIfConfigured();
       renderAll();
       closeModal('modal-auth');
-      showToast(`เข้าสู่ระบบด้วย ${emailInput} เรียบร้อยแล้ว`, 'success');
+      showToast(authResult.isNew
+        ? `ลงทะเบียนและผูกบัญชี ${emailInput} เรียบร้อยแล้ว`
+        : `ยืนยันตัวตนและเข้าสู่ระบบ ${emailInput} เรียบร้อยแล้ว`, 'success');
     }
 
     async function switchToEmailAccount(email) {
+      const normalized = email.trim().toLowerCase();
+      const savedAcc = getSavedAccounts().find(a => a.email === normalized);
+      const currentDev = getOrCreateDeviceId();
+
+      // หากบัญชีนี้ยังไม่เคยยืนยันรหัสผ่านกับเครื่องนี้ ให้กรอกรหัสผ่านก่อนสลับบัญชี
+      if (!savedAcc || !savedAcc.passHash || (savedAcc.deviceId && savedAcc.deviceId !== currentDev)) {
+        document.getElementById('input-auth-email').value = normalized;
+        document.getElementById('input-auth-password').focus();
+        showToast('กรุณากรอกรหัสผ่านเพื่อยืนยันสิทธิ์เจ้าของอีเมลนี้', 'info');
+        return;
+      }
+
       if (activeSpaceType === 'project' && activeProjectId) {
         await updateMyProjectPresence(false, '', false);
       }
       stopProjectPresenceHeartbeat();
 
-      const normalized = email.trim().toLowerCase();
       localStorage.setItem(AUTH_SESSION_KEY, normalized);
       currentUserEmail = normalized;
       activeSpaceType = 'private';
       activeProjectId = null;
       await loadStateFromDB();
-      registerSavedAccount(normalized, state.profile.name);
+      registerSavedAccount(normalized, state.profile.name, savedAcc.passHash, true);
       updateAccountUI();
       initCloudSyncIfConfigured();
       renderAll();
@@ -3038,32 +3192,47 @@
       if (!wrapper || !listEl) return;
 
       const accounts = getSavedAccounts();
+      const currentDev = getOrCreateDeviceId();
       if (accounts.length === 0) {
         wrapper.classList.add('hidden');
         return;
       }
 
       wrapper.classList.remove('hidden');
-      listEl.innerHTML = accounts.map(acc => `
-        <button type="button" onclick="quickLoginFromScreen('${escapeHtml(acc.email)}')" class="w-full p-2.5 rounded-xl bg-white hover:bg-[#EBF4FF] border-2 border-[#DCE7F7] hover:border-[#8BB8F8] flex items-center justify-between gap-2 text-left transition-all">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-7 h-7 rounded-lg bg-[#8BB8F8] text-white flex items-center justify-center text-xs shrink-0">🐰</span>
-            <div class="min-w-0">
-              <div class="font-bold text-xs text-[#3A5A8C] truncate">${escapeHtml(acc.displayName || acc.email)}</div>
-              <div class="text-[10px] text-[#6E88AD] truncate">${escapeHtml(acc.email)}</div>
+      listEl.innerHTML = accounts.map(acc => {
+        const isTrusted = !!acc.passHash && (!acc.deviceId || acc.deviceId === currentDev);
+        return `
+          <div class="w-full p-2 rounded-xl bg-white hover:bg-[#EBF4FF] border-2 border-[#DCE7F7] hover:border-[#8BB8F8] flex items-center justify-between gap-2 transition-all">
+            <button type="button" onclick="quickLoginFromScreen('${escapeHtml(acc.email)}')" class="flex-1 flex items-center gap-2 min-w-0 text-left">
+              <span class="w-7 h-7 rounded-lg ${isTrusted ? 'bg-[#73C7A1]' : 'bg-[#8BB8F8]'} text-white flex items-center justify-center text-xs shrink-0">${isTrusted ? '🔐' : '🐰'}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-[#3A5A8C] truncate">${escapeHtml(acc.displayName || acc.email)}</div>
+                <div class="text-[10px] text-[#6E88AD] truncate">${escapeHtml(acc.email)} • ${isTrusted ? 'จำกับเครื่องนี้แล้ว' : 'ยืนยันรหัสผ่าน'}</div>
+              </div>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="quickLoginFromScreen('${escapeHtml(acc.email)}')" class="px-2 py-1 rounded-lg bg-[#EBF4FF] text-[#5B8FD9] font-bold text-[10px]">เข้าใช้งาน →</button>
+              <button type="button" onclick="forgetSavedAccountOnDevice('${escapeHtml(acc.email)}')" class="p-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500" title="ลบออกจากเครื่องนี้">✕</button>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded-lg bg-[#EBF4FF] text-[#5B8FD9] font-bold text-[10px] shrink-0">เข้าใช้งาน →</span>
-        </button>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function handleMainLoginSubmit(event) {
       event.preventDefault();
       const email = document.getElementById('login-input-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-input-password').value;
+      const rememberOnDevice = document.getElementById('login-remember-check')?.checked ?? true;
 
-      if (!email || !email.includes('@')) {
-        return showToast('กรุณากรอกอีเมลให้ถูกต้อง', 'error');
+      const submitBtn = document.getElementById('login-submit-btn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      const authResult = await verifyOrRegisterEmailAccount(email, password);
+      if (submitBtn) submitBtn.disabled = false;
+
+      if (!authResult.ok) {
+        return showToast(authResult.error, 'error');
       }
 
       localStorage.setItem(AUTH_SESSION_KEY, email);
@@ -3071,24 +3240,37 @@
       activeSpaceType = 'private';
       activeProjectId = null;
       await loadStateFromDB();
-      registerSavedAccount(email, state.profile.name);
+      registerSavedAccount(email, state.profile.name, authResult.passHash, rememberOnDevice);
       saveState();
 
       updateAccountUI();
       initCloudSyncIfConfigured();
       renderAll();
       hideLoginScreen();
-      showToast(`เข้าสู่ระบบด้วย ${email} เรียบร้อยแล้ว`, 'success');
+      showToast(authResult.isNew
+        ? `ลงทะเบียนและเข้าสู่ระบบด้วย ${email} เรียบร้อยแล้ว`
+        : `ยืนยันตัวตนเข้าสู่ระบบ ${email} เรียบร้อยแล้ว`, 'success');
     }
 
     async function quickLoginFromScreen(email) {
       const normalized = email.trim().toLowerCase();
+      const savedAcc = getSavedAccounts().find(a => a.email === normalized);
+      const currentDev = getOrCreateDeviceId();
+
+      // หากบัญชีนี้ยังไม่เคยยืนยันรหัสผ่านกับเครื่องนี้ ให้กรอกรหัสผ่านก่อนเข้าใช้งาน
+      if (!savedAcc || !savedAcc.passHash || (savedAcc.deviceId && savedAcc.deviceId !== currentDev)) {
+        document.getElementById('login-input-email').value = normalized;
+        document.getElementById('login-input-password').focus();
+        showToast('กรุณากรอกรหัสผ่านของอีเมลนี้เพื่อยืนยันตัวตน', 'info');
+        return;
+      }
+
       localStorage.setItem(AUTH_SESSION_KEY, normalized);
       currentUserEmail = normalized;
       activeSpaceType = 'private';
       activeProjectId = null;
       await loadStateFromDB();
-      registerSavedAccount(normalized, state.profile.name);
+      registerSavedAccount(normalized, state.profile.name, savedAcc.passHash, true);
       updateAccountUI();
       initCloudSyncIfConfigured();
       renderAll();
