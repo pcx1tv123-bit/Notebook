@@ -23,6 +23,9 @@
       if (toolbarBtn) toolbarBtn.classList.toggle('hidden', !allowed);
       if (startMenuBtn) startMenuBtn.classList.toggle('hidden', !allowed);
       if (loginBtn) loginBtn.classList.add('hidden');
+
+      const syncLabel = document.getElementById('db-sync-label');
+      if (syncLabel && allowed) syncLabel.textContent = 'Admin';
       if (syncBadge) {
         if (allowed) {
           syncBadge.classList.add('cursor-pointer', 'hover:bg-white');
@@ -39,6 +42,9 @@
         showToast('เมนูนี้สงวนสิทธิ์สำหรับบัญชีผู้ดูแลที่เข้าสู่ระบบแล้วเท่านั้น', 'error');
         return;
       }
-      openModal('modal-cloud');
+      // เปิดหน้า Admin แยกแท็บ โดยหน้าใหม่จะยืนยัน trusted session กับ Cloud เอง
+      const adminWindow = window.open('admin-center.html', '_blank');
+      if (!adminWindow) showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้', 'warning');
+      else adminWindow.opener = null;
     }
     // ==================== END ADMIN CLOUD PERMISSION ====================

@@ -210,7 +210,7 @@
           <div class="flex items-center gap-2 text-xs flex-wrap">
             <!-- ปุ่มนี้จะแสดงหลังเข้าสู่ระบบด้วยอีเมลผู้ดูแลที่กำหนดเท่านั้น -->
             <button onclick="openCloudSettingsIfAuthorized()" id="toolbar-cloud-btn" class="hidden retro-btn bg-[#E0F2FE] border-[#0284C7] px-2.5 py-1 rounded-lg font-bold text-[#0369A1] flex items-center gap-1 hover:bg-[#BAE6FD]">
-              <span>☁️ ตั้งค่า Cloud</span>
+              <span>🛡️ หน้า Admin</span>
             </button>
             <button onclick="openCreateProjectModal()" class="retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
               <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
@@ -810,10 +810,10 @@
       <span>เมนูทางลัด</span>
     </div>
     <div class="space-y-1 text-xs font-bold text-[#465369]">
-      <!-- แสดงปุ่มตั้งค่า Cloud เฉพาะอีเมล pcx1tv123@gmail.com เท่านั้น -->
+      <!-- แสดงปุ่ม Admin Center เฉพาะบัญชีผู้ดูแลที่เข้าสู่ระบบแล้ว -->
       <button id="startmenu-cloud-btn" onclick="openCloudSettingsIfAuthorized(); toggleStartMenu();" class="hidden w-full px-3 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] flex items-center gap-2.5 text-left text-[#0369A1]">
         <i data-lucide="cloud-cog" class="w-4 h-4 text-[#0284C7]"></i>
-        <span>ตั้งค่า Cloud (Admin)</span>
+        <span>เปิดหน้า Admin Center</span>
       </button>
       <button onclick="switchToPrivateSpace(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#F3EFFF] hover:bg-[#E9E2FF] flex items-center gap-2.5 text-left text-[#5B3E9E]">
         <i data-lucide="lock" class="w-4 h-4 text-[#7C3AED]"></i>
