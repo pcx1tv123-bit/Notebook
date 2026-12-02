@@ -376,9 +376,10 @@
 
           <!-- Quick Actions -->
           <div class="flex items-center gap-2 text-xs flex-wrap">
-            <button onclick="openShareFriendsModal()" id="toolbar-share-btn" class="retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
+            <button onclick="openShareFriendsModal()" id="toolbar-share-btn" class="relative retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
               <i data-lucide="users" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
               <span id="toolbar-share-label">🤝 เชิญเพื่อน / สลับพื้นที่</span>
+              <span id="invite-badge-count" class="hidden -top-2 -right-2 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF4D8D] text-white text-[10px] font-extrabold flex items-center justify-center border border-white animate-bounce">0</span>
             </button>
             <button onclick="openAuthModal()" id="toolbar-account-btn" class="retro-btn bg-[#EBF4FF] border-[#5B8FD9] px-2.5 py-1 rounded-lg font-bold text-[#3A5A8C] flex items-center gap-1.5 hover:bg-[#DCEBFF]">
               <i data-lucide="mail" class="w-3.5 h-3.5 text-[#5B8FD9]"></i>
@@ -458,6 +459,11 @@
                 🏠 กลับพื้นที่ของฉัน
               </button>
             </div>
+          </div>
+
+          <!-- ==================== REAL-TIME INCOMING INVITES BANNER ==================== -->
+          <div id="incoming-invites-banner" class="hidden mt-3 max-w-2xl mx-auto p-3 rounded-2xl border-2 border-[#F48FB1] bg-gradient-to-r from-[#FFF0F6] via-[#FFFDF8] to-[#EBF4FF] shadow-sm text-left">
+            <!-- Rendered dynamically when a friend invites your email -->
           </div>
 
           <!-- Quick Shortcut Circular Buttons -->
@@ -1001,11 +1007,11 @@
           <div id="my-invited-friends-list" class="space-y-1.5"></div>
         </div>
 
-        <!-- Group 2: Friends Who Shared With Me -->
+        <!-- Group 2: Friends Who Shared With Me & Pending Invites -->
         <div class="bg-[#FFF4F8] p-3.5 rounded-2xl border-2 border-[#F7C6D9] space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-cute font-bold text-sm text-[#9E476B]">👥 โซน 2: พื้นที่ของเพื่อนที่แชร์ให้ฉัน</span>
-            <span class="text-[10px] font-bold text-[#B86A8B]">คลิกเพื่อสลับไปดูแผนของเพื่อน</span>
+            <span class="font-cute font-bold text-sm text-[#9E476B]">💌 คำเชิญ & พื้นที่ของเพื่อนที่แชร์ให้ฉัน</span>
+            <span class="text-[10px] font-bold text-[#B86A8B]">กดยืนยันหรือสลับพื้นที่ได้ทันที</span>
           </div>
           <div id="shared-with-me-list" class="space-y-1.5"></div>
         </div>
@@ -1508,6 +1514,17 @@
     const CLOUD_CONFIG_KEY = 'haru_memo_cloud_config_v1';
     const SHARE_REGISTRY_KEY = 'haru_memo_email_shares_v1';
 
+    // ค่าเริ่มต้น Firebase Project "notebook-65c7c" สำหรับเชื่อมต่ออัตโนมัติทันที
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAKWMlNF4Q1xsdo_XN1bJUCC_olFD7SlY0",
+      authDomain: "notebook-65c7c.firebaseapp.com",
+      projectId: "notebook-65c7c",
+      storageBucket: "notebook-65c7c.firebasestorage.app",
+      messagingSenderId: "96302691658",
+      appId: "1:96302691658:web:57e70bea0f5097581cfdb3",
+      measurementId: "G-5W67T60P0V"
+    };
+
     const CATEGORIES = {
       dreams: { id: 'dreams', label: 'ความฝัน & ไอเดีย', short: 'Dreams', icon: '☁️', color: 'sky', badgeBg: 'bg-[#8BB8F8]', banner: 'sky' },
       diary: { id: 'diary', label: 'บันทึกประจำวัน', short: 'Diary', icon: '🌸', color: 'pink', badgeBg: 'bg-[#F9B8D0]', banner: 'sakura' },
@@ -1843,7 +1860,11 @@
     let dbInstance = null;
     let firestoreDb = null;
     let cloudUnsubscribe = null;
+    let invitesUnsubscribe = null;
+    let outgoingInvitesUnsubscribe = null;
     let isApplyingCloudSnapshot = false;
+    let cloudIncomingInvites = []; // คำเชิญที่เพื่อนส่งมาหาเรา (ทั้ง pending และ accepted)
+    let cloudOutgoingInvites = []; // คำเชิญที่เราส่งไปหาเพื่อน
 
     let editingNoteId = null;
     let editingTaskId = null;
@@ -1873,6 +1894,12 @@
     function getCurrentWorkspacePermission() {
       if (!activeWorkspaceOwnerEmail || !currentUserEmail) return 'owner';
       if (activeWorkspaceOwnerEmail === currentUserEmail) return 'owner';
+
+      const cloudRel = cloudIncomingInvites.find(
+        r => r.fromEmail === activeWorkspaceOwnerEmail && r.toEmail === currentUserEmail && r.status === 'accepted'
+      );
+      if (cloudRel) return cloudRel.permission || 'view';
+
       const registry = getShareRegistry();
       const rel = registry.find(r => r.ownerEmail === activeWorkspaceOwnerEmail && r.guestEmail === currentUserEmail);
       return rel ? rel.permission : 'none';
@@ -1888,7 +1915,7 @@
       openModal('modal-share-friends');
     }
 
-    function inviteFriendByEmail() {
+    async function inviteFriendByEmail() {
       if (!currentUserEmail) return showToast('กรุณาเข้าสู่ระบบด้วยอีเมลก่อน', 'error');
       const friendEmail = document.getElementById('input-invite-friend-email').value.trim().toLowerCase();
       const permission = document.getElementById('input-invite-friend-perm').value || 'edit';
@@ -1910,6 +1937,7 @@
           ownerEmail: currentUserEmail,
           guestEmail: friendEmail,
           permission,
+          status: 'pending',
           createdAt: getTodayISO()
         });
       }
@@ -1917,29 +1945,112 @@
 
       if (firestoreDb) {
         try {
-          firestoreDb.collection('haruMemoShares').doc(`${currentUserEmail}__${friendEmail}`).set({
-            ownerEmail: currentUserEmail,
-            guestEmail: friendEmail,
+          const inviteId = `${currentUserEmail}_to_${friendEmail}`.replace(/[^a-zA-Z0-9_@.-]/g, '_');
+          await firestoreDb.collection('workspace_invites').doc(inviteId).set({
+            fromEmail: currentUserEmail,
+            fromName: state.profile?.name || currentUserEmail.split('@')[0],
+            toEmail: friendEmail,
             permission,
-            updatedAt: new Date().toISOString()
+            status: 'pending',
+            updatedAt: Date.now()
           });
+          // อัปโหลดข้อมูลพื้นที่ของฉันขึ้น Cloud ทันทีเพื่อให้เพื่อนกดเข้าดูได้เลย
+          pushStateToCloud(currentUserEmail);
         } catch (e) {
-          console.warn('Cloud share sync:', e);
+          console.error('Cloud invite error:', e);
+          showToast('เกิดข้อผิดพลาดในการส่งคำเชิญขึ้น Cloud: ' + e.message, 'error');
+          return;
         }
       }
 
       document.getElementById('input-invite-friend-email').value = '';
       renderShareModalLists();
       renderWorkspaceSwitcher();
-      showToast(`เชิญ ${friendEmail} เข้าสู่พื้นที่ของคุณแล้ว 🤝✨`, 'success');
+      showToast(`ส่งคำเชิญซิงก์ไปที่ ${friendEmail} แล้ว! รอเพื่อนกดยืนยันที่หน้าเว็บได้เลย 🤝✨`, 'success');
     }
 
-    function removeFriendShare(shareId) {
+    async function respondToInvite(inviteId, decision) {
+      if (!firestoreDb) return showToast('ยังไม่ได้เชื่อมต่อ Cloud Firestore', 'error');
+      try {
+        await firestoreDb.collection('workspace_invites').doc(inviteId).update({
+          status: decision,
+          respondedAt: Date.now()
+        });
+        if (decision === 'accepted') {
+          showToast('🎉 ยืนยันเข้าร่วมพื้นที่เพื่อนสำเร็จ! กดสลับเข้าไปดูแผนของเพื่อนได้ที่แถบด้านบนเลย', 'success');
+        } else {
+          showToast('ปฏิเสธคำเชิญแล้ว', 'info');
+        }
+      } catch (err) {
+        console.error('Respond invite error:', err);
+        showToast('ไม่สามารถอัปเดตคำเชิญได้: ' + err.message, 'error');
+      }
+    }
+
+    async function removeFriendShare(shareId, cloudDocId = null) {
       const registry = getShareRegistry().filter(r => r.id !== shareId);
       saveShareRegistry(registry);
+      if (firestoreDb && cloudDocId) {
+        try {
+          await firestoreDb.collection('workspace_invites').doc(cloudDocId).delete();
+        } catch (e) {
+          console.warn('Delete cloud invite:', e);
+        }
+      }
       renderShareModalLists();
       renderWorkspaceSwitcher();
       showToast('ยกเลิกสิทธิ์การซิงก์กับอีเมลนี้แล้ว', 'info');
+    }
+
+    function renderIncomingInvitesBanner() {
+      const banner = document.getElementById('incoming-invites-banner');
+      const badgeEl = document.getElementById('invite-badge-count');
+      if (!banner) return;
+
+      const pendingList = cloudIncomingInvites.filter(inv => inv.status === 'pending');
+
+      if (badgeEl) {
+        if (pendingList.length > 0) {
+          badgeEl.textContent = pendingList.length;
+          badgeEl.classList.remove('hidden');
+        } else {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      if (pendingList.length === 0) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="space-y-2">
+          ${pendingList.map(inv => `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 p-2.5 rounded-xl border border-[#F7C6D9]">
+              <div class="flex items-center gap-2 text-xs text-[#6B4C5E]">
+                <span class="text-lg animate-bounce">💌</span>
+                <div>
+                  <span class="font-cute font-bold text-[#9E476B]">${escapeHtml(inv.fromName || inv.fromEmail)}</span>
+                  <span>(${escapeHtml(inv.fromEmail)}) เชิญคุณเข้าร่วมพื้นที่ทำงาน</span>
+                  <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF0F6] text-[#C94A7C] border border-[#F7C6D9]">
+                    ${inv.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="respondToInvite('${inv.id}', 'accepted')" class="retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+                  <span>✅ ยืนยันเข้าร่วมพื้นที่นี้</span>
+                </button>
+                <button onclick="respondToInvite('${inv.id}', 'declined')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+                  ปฏิเสธ
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
     }
 
     function renderShareModalLists() {
@@ -1947,38 +2058,99 @@
       const sharedWithMeEl = document.getElementById('shared-with-me-list');
       if (!myInvitedEl || !sharedWithMeEl) return;
 
-      const registry = getShareRegistry();
-      const myInvites = registry.filter(r => r.ownerEmail === currentUserEmail);
-      const sharedToMe = registry.filter(r => r.guestEmail === currentUserEmail);
+      // รวมรายชื่อเพื่อนที่เราเชิญ (จาก Cloud + Local)
+      const mergedOutgoing = [];
+      cloudOutgoingInvites.forEach(item => {
+        mergedOutgoing.push({
+          id: item.id,
+          cloudDocId: item.id,
+          guestEmail: item.toEmail,
+          permission: item.permission,
+          status: item.status
+        });
+      });
+      getShareRegistry().filter(r => r.ownerEmail === currentUserEmail).forEach(localItem => {
+        if (!mergedOutgoing.some(m => m.guestEmail === localItem.guestEmail)) {
+          mergedOutgoing.push({
+            id: localItem.id,
+            cloudDocId: null,
+            guestEmail: localItem.guestEmail,
+            permission: localItem.permission,
+            status: localItem.status || 'pending'
+          });
+        }
+      });
 
-      if (myInvites.length === 0) {
+      if (mergedOutgoing.length === 0) {
         myInvitedEl.innerHTML = `<p class="text-[11px] text-[#8A9BB5] italic">ยังไม่ได้เชิญเพื่อนคนไหน พิมพ์อีเมลเพื่อนด้านบนเพื่อแชร์พื้นที่ของคุณได้เลย</p>`;
       } else {
-        myInvitedEl.innerHTML = myInvites.map(item => `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F6FAFF] border border-[#DCE7F7]">
-            <div class="min-w-0">
-              <div class="font-bold text-xs text-[#3A5A8C] truncate">📧 ${escapeHtml(item.guestEmail)}</div>
-              <div class="text-[10px] text-[#6E88AD]">สิทธิ์: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
+        myInvitedEl.innerHTML = mergedOutgoing.map(item => {
+          const statusBadge = item.status === 'accepted'
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">✅ เพื่อนยืนยันแล้ว</span>`
+            : item.status === 'declined'
+              ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">❌ ปฏิเสธ</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold text-[10px]">⏳ รอเพื่อนกดยืนยัน</span>`;
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F6FAFF] border border-[#DCE7F7]">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-[#3A5A8C] truncate">📧 ${escapeHtml(item.guestEmail)} ${statusBadge}</div>
+                <div class="text-[10px] text-[#6E88AD]">สิทธิ์: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
+              </div>
+              <button onclick="removeFriendShare('${item.id}', '${item.cloudDocId || ''}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-[10px] font-bold shrink-0">
+                ยกเลิกสิทธิ์
+              </button>
             </div>
-            <button onclick="removeFriendShare('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-[10px] font-bold shrink-0">
-              ยกเลิกสิทธิ์
-            </button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
-      if (sharedToMe.length === 0) {
-        sharedWithMeEl.innerHTML = `<p class="text-[11px] text-[#B86A8B] italic">ยังไม่มีเพื่อนแชร์พื้นที่มาให้คุณ (เมื่อเพื่อนใส่อีเมลของคุณ จะขึ้นปุ่มกดเข้าดูที่นี่ทันที)</p>`;
+      // รายการที่เพื่อนส่งคำเชิญมาหาเรา (ทั้งที่รอกดยืนยัน และที่ยืนยันเข้าร่วมแล้ว)
+      const incomingValid = cloudIncomingInvites.filter(inv => inv.status === 'pending' || inv.status === 'accepted');
+      const localIncoming = getShareRegistry().filter(r => r.guestEmail === currentUserEmail);
+      localIncoming.forEach(loc => {
+        if (!incomingValid.some(c => c.fromEmail === loc.ownerEmail)) {
+          incomingValid.push({
+            id: loc.id,
+            fromEmail: loc.ownerEmail,
+            fromName: loc.ownerEmail.split('@')[0],
+            permission: loc.permission,
+            status: 'accepted'
+          });
+        }
+      });
+
+      if (incomingValid.length === 0) {
+        sharedWithMeEl.innerHTML = `<p class="text-[11px] text-[#B86A8B] italic">ยังไม่มีคำเชิญหรือพื้นที่จากเพื่อน (เมื่อเพื่อนใส่อีเมลของคุณ จะขึ้นปุ่มกดยืนยันที่นี่ทันที)</p>`;
       } else {
-        sharedWithMeEl.innerHTML = sharedToMe.map(item => {
-          const isViewing = activeWorkspaceOwnerEmail === item.ownerEmail;
+        sharedWithMeEl.innerHTML = incomingValid.map(item => {
+          if (item.status === 'pending') {
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FFF0F6] border-2 border-[#F48FB1]">
+                <div class="min-w-0">
+                  <div class="font-bold text-xs text-[#9E476B] truncate">💌 คำเชิญใหม่จาก: ${escapeHtml(item.fromName || item.fromEmail)}</div>
+                  <div class="text-[10px] text-[#B86A8B]">สิทธิ์ที่ได้รับ: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="respondToInvite('${item.id}', 'accepted')" class="px-3 py-1.5 rounded-xl bg-[#73C7A1] hover:bg-[#61B891] text-white font-bold text-[11px]">
+                    ✅ ยืนยันเข้าร่วม
+                  </button>
+                  <button onclick="respondToInvite('${item.id}', 'declined')" class="px-2 py-1.5 rounded-xl bg-white text-slate-500 border border-slate-200 font-bold text-[11px]">
+                    ปฏิเสธ
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+
+          const isViewing = activeWorkspaceOwnerEmail === item.fromEmail;
           return `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border-2 ${isViewing ? 'border-[#E57FA6]' : 'border-[#FAD8E6]'}">
               <div class="min-w-0">
-                <div class="font-bold text-xs text-[#9E476B] truncate">👤 ฐานข้อมูลของ: ${escapeHtml(item.ownerEmail)}</div>
+                <div class="font-bold text-xs text-[#9E476B] truncate">👤 พื้นที่ของ: ${escapeHtml(item.fromName || item.fromEmail)} (${escapeHtml(item.fromEmail)})</div>
                 <div class="text-[10px] text-[#B86A8B]">สิทธิ์ของคุณ: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
               </div>
-              <button onclick="switchWorkspaceTarget('${escapeHtml(item.ownerEmail)}'); closeModal('modal-share-friends');" class="px-3 py-1.5 rounded-xl ${isViewing ? 'bg-[#E57FA6] text-white' : 'bg-[#FFE3EE] hover:bg-[#FFD1E3] text-[#9E476B]'} font-bold text-[11px] shrink-0">
+              <button onclick="switchWorkspaceTarget('${escapeHtml(item.fromEmail)}'); closeModal('modal-share-friends');" class="px-3 py-1.5 rounded-xl ${isViewing ? 'bg-[#E57FA6] text-white' : 'bg-[#FFE3EE] hover:bg-[#FFD1E3] text-[#9E476B]'} font-bold text-[11px] shrink-0">
                 ${isViewing ? 'กำลังเปิดดูอยู่' : 'กดเข้าพื้นที่เพื่อน →'}
               </button>
             </div>
@@ -1999,8 +2171,18 @@
       }
       container.classList.remove('hidden');
 
-      const registry = getShareRegistry();
-      const sharedToMe = registry.filter(r => r.guestEmail === currentUserEmail);
+      const acceptedFromCloud = cloudIncomingInvites.filter(inv => inv.status === 'accepted');
+      const sharedToMe = [...acceptedFromCloud];
+
+      getShareRegistry().filter(r => r.guestEmail === currentUserEmail).forEach(loc => {
+        if (!sharedToMe.some(c => c.fromEmail === loc.ownerEmail)) {
+          sharedToMe.push({
+            fromEmail: loc.ownerEmail,
+            fromName: loc.ownerEmail.split('@')[0],
+            permission: loc.permission
+          });
+        }
+      });
 
       const isMyOwnActive = !activeWorkspaceOwnerEmail || activeWorkspaceOwnerEmail === currentUserEmail;
       let html = `
@@ -2011,10 +2193,10 @@
       `;
 
       sharedToMe.forEach(item => {
-        const isActive = activeWorkspaceOwnerEmail === item.ownerEmail;
+        const isActive = activeWorkspaceOwnerEmail === item.fromEmail;
         html += `
-          <button onclick="switchWorkspaceTarget('${escapeHtml(item.ownerEmail)}')" class="px-3 py-1.5 rounded-xl text-xs font-cute font-bold flex items-center gap-1.5 transition-all ${isActive ? 'bg-[#F9B8D0] text-white border-2 border-[#C94A7C] shadow-2xs' : 'bg-[#FFF0F6] text-[#9E476B] border border-[#FAD8E6] hover:border-[#E57FA6]'}">
-            <span>👥 ของ ${escapeHtml(item.ownerEmail.split('@')[0])}</span>
+          <button onclick="switchWorkspaceTarget('${escapeHtml(item.fromEmail)}')" class="px-3 py-1.5 rounded-xl text-xs font-cute font-bold flex items-center gap-1.5 transition-all ${isActive ? 'bg-[#F9B8D0] text-white border-2 border-[#C94A7C] shadow-2xs' : 'bg-[#FFF0F6] text-[#9E476B] border border-[#FAD8E6] hover:border-[#E57FA6]'}">
+            <span>👥 ของ ${escapeHtml(item.fromName || item.fromEmail.split('@')[0])}</span>
             <span class="text-[10px] opacity-90">(${item.permission === 'edit' ? 'แก้ไขได้' : 'ดูแผน'})</span>
           </button>
         `;
@@ -2042,10 +2224,14 @@
       if (!ownerEmail || ownerEmail === currentUserEmail) {
         activeWorkspaceOwnerEmail = null;
       } else {
-        const registry = getShareRegistry();
-        const allowed = registry.find(r => r.ownerEmail === ownerEmail && r.guestEmail === currentUserEmail);
-        if (!allowed) {
-          return showToast('คุณยังไม่ได้รับสิทธิ์เข้าถึงพื้นที่ของอีเมลนี้', 'error');
+        const cloudAllowed = cloudIncomingInvites.find(
+          r => r.fromEmail === ownerEmail && r.toEmail === currentUserEmail && r.status === 'accepted'
+        );
+        const localAllowed = getShareRegistry().find(
+          r => r.ownerEmail === ownerEmail && r.guestEmail === currentUserEmail
+        );
+        if (!cloudAllowed && !localAllowed) {
+          return showToast('กรุณากดยืนยันคำเชิญของอีเมลนี้ก่อนเข้าใช้งาน', 'error');
         }
         activeWorkspaceOwnerEmail = ownerEmail;
       }
@@ -2065,10 +2251,58 @@
     // ==================== MULTI-USER CLOUD SYNC (FIREBASE FIRESTORE REALTIME) ====================
     function getCloudSettings() {
       try {
-        return JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY) || 'null');
-      } catch (_) {
-        return null;
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY) || 'null');
+        if (saved && saved.firebaseConfig && saved.firebaseConfig.projectId) {
+          return saved;
+        }
+      } catch (_) {}
+      // คืนค่าโปรเจกต์เริ่มต้น notebook-65c7c อัตโนมัติเพื่อให้ซิงก์ได้ทันทีโดยไม่ต้องตั้งค่าใหม่
+      return {
+        roomId: '',
+        firebaseConfig: DEFAULT_FIREBASE_CONFIG
+      };
+    }
+
+    function listenForCloudInvites() {
+      if (!firestoreDb || !currentUserEmail) {
+        cloudIncomingInvites = [];
+        cloudOutgoingInvites = [];
+        renderIncomingInvitesBanner();
+        renderWorkspaceSwitcher();
+        return;
       }
+
+      const myEmail = currentUserEmail.trim().toLowerCase();
+
+      if (invitesUnsubscribe) invitesUnsubscribe();
+      invitesUnsubscribe = firestoreDb.collection('workspace_invites')
+        .where('toEmail', '==', myEmail)
+        .onSnapshot((snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+          cloudIncomingInvites = list;
+          renderIncomingInvitesBanner();
+          renderWorkspaceSwitcher();
+          renderShareModalLists();
+        }, (err) => {
+          console.error('Listen incoming invites error:', err);
+        });
+
+      if (outgoingInvitesUnsubscribe) outgoingInvitesUnsubscribe();
+      outgoingInvitesUnsubscribe = firestoreDb.collection('workspace_invites')
+        .where('fromEmail', '==', myEmail)
+        .onSnapshot((snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+          cloudOutgoingInvites = list;
+          renderShareModalLists();
+        }, (err) => {
+          console.error('Listen outgoing invites error:', err);
+        });
     }
 
     function initCloudSyncIfConfigured() {
@@ -2077,14 +2311,18 @@
       const badgeDot = document.getElementById('db-sync-dot');
 
       if (cfg && cfg.firebaseConfig && cfg.firebaseConfig.projectId) {
-        document.getElementById('input-cloud-room').value = cfg.roomId || '';
-        document.getElementById('input-firebase-config').value = JSON.stringify(cfg.firebaseConfig, null, 2);
+        const roomInput = document.getElementById('input-cloud-room');
+        const cfgInput = document.getElementById('input-firebase-config');
+        if (roomInput) roomInput.value = cfg.roomId || '';
+        if (cfgInput) cfgInput.value = JSON.stringify(cfg.firebaseConfig, null, 2);
 
         try {
           if (!firebase.apps.length) {
             firebase.initializeApp(cfg.firebaseConfig);
           }
           firestoreDb = firebase.firestore();
+          listenForCloudInvites();
+
           const targetEmail = getEffectiveTargetEmail();
           const activeRoom = (targetEmail || cfg.roomId || 'default-shared-room').trim().toLowerCase();
 
