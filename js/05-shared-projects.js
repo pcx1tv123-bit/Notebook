@@ -311,6 +311,33 @@
       `).join('');
     }
 
+    // เจ้าของโปรเจกต์สามารถยุบโปรเจกต์ที่ไม่ใช้งานได้
+    async function collapseSharedProject(projectId = activeProjectId) {
+      if (!firestoreDb || !projectId || !currentUserEmail) return showToast('ต้องเชื่อมต่อ Cloud ก่อนจึงยุบโปรเจกต์ได้', 'error');
+      const project = myJoinedProjects.find(p => p.id === projectId) || activeProjectMeta;
+      const me = currentUserEmail.trim().toLowerCase();
+      if (!project || (project.ownerEmail || '').toLowerCase() !== me) return showToast('เฉพาะเจ้าของโปรเจกต์เท่านั้นที่ยุบโปรเจกต์ได้', 'error');
+      const name = project.name || 'โปรเจกต์นี้';
+      if (!confirm(`ยืนยันยุบโปรเจกต์ “${name}” ใช่หรือไม่?\n\nระบบจะลบข้อมูลโปรเจกต์ ข้อความ สถานะออนไลน์ และคำเชิญที่เกี่ยวข้อง ไม่สามารถกู้คืนได้`)) return;
+      try {
+        const ref = firestoreDb.collection('shared_projects').doc(projectId);
+        await firestoreDb.runTransaction(async tx => { const snap = await tx.get(ref); if (!snap.exists) throw new Error('ไม่พบโปรเจกต์'); if ((snap.data().ownerEmail || '').toLowerCase() !== me) throw new Error('ยืนยันสิทธิ์เจ้าของไม่สำเร็จ'); });
+        for (const sub of ['messages', 'presence']) {
+          const snap = await ref.collection(sub).get(); let batch = firestoreDb.batch(); let count = 0;
+          for (const doc of snap.docs) { batch.delete(doc.ref); if (++count === 400) { await batch.commit(); batch = firestoreDb.batch(); count = 0; } }
+          if (count) await batch.commit();
+        }
+        const invites = await firestoreDb.collection('project_invites').where('projectId', '==', projectId).get();
+        let batch = firestoreDb.batch(), count = 0;
+        for (const doc of invites.docs) { batch.delete(doc.ref); if (++count === 400) { await batch.commit(); batch = firestoreDb.batch(); count = 0; } }
+        if (count) await batch.commit();
+        if (activeProjectId === projectId) { activeProjectMeta = { ...(activeProjectMeta || {}), members: [] }; await switchToPrivateSpace(); }
+        else { myJoinedProjects = myJoinedProjects.filter(p => p.id !== projectId); renderWorkspaceSwitcher(); }
+        await ref.delete();
+        showToast(`ยุบโปรเจกต์ “${name}” เรียบร้อยแล้ว`, 'success');
+      } catch (err) { console.error('Collapse project error:', err); showToast('ยุบโปรเจกต์ไม่สำเร็จ: ' + err.message, 'error'); }
+    }
+
     function getActiveProjectRole(email = currentUserEmail, meta = activeProjectMeta) {
       const normalized = (email || '').trim().toLowerCase();
       if (!meta || !normalized) return 'member';
@@ -491,6 +518,8 @@
           hubSection.classList.remove('hidden');
           document.getElementById('active-project-title').textContent = activeProjectMeta.name;
           document.getElementById('active-project-owner').textContent = `เจ้าของโปรเจกต์: ${activeProjectMeta.ownerEmail} • บทบาทของคุณ: ${{owner:'เจ้าของโปรเจกต์','co-owner':'รองเจ้าของ',member:'สมาชิกทั่วไป'}[getActiveProjectRole()]}`;
+          const collapseBtn = document.getElementById('btn-collapse-active-project');
+          if (collapseBtn) collapseBtn.classList.toggle('hidden', getActiveProjectRole() !== 'owner');
           renderActiveProjectPresenceList();
         } else {
           hubSection.classList.add('hidden');
@@ -501,29 +530,55 @@
     function renderProjectChatMessages() {
       const box = document.getElementById('project-chat-messages');
       if (!box) return;
-
-      if (activeProjectChatMessages.length === 0) {
-        box.innerHTML = `<div class="h-full flex items-center justify-center text-[11px] text-[#8A9BB5] italic">ยังไม่มีข้อความสนทนา พิมพ์ทักทายสมาชิกในโปรเจกต์ได้เลย 💬</div>`;
-        return;
-      }
-
-      const myEmail = (currentUserEmail || '').toLowerCase();
+      if (!activeProjectChatMessages.length) { box.innerHTML = `<div class="h-full flex items-center justify-center text-[11px] text-[#8A9BB5] italic">ยังไม่มีข้อความสนทนา พิมพ์ทักทายสมาชิกในโปรเจกต์ได้เลย 💬</div>`; return; }
+      const myEmail = (currentUserEmail || '').toLowerCase(), myRole = getActiveProjectRole();
       box.innerHTML = activeProjectChatMessages.map(msg => {
-        const isMe = (msg.senderEmail || '').toLowerCase() === myEmail;
+        const sender = (msg.senderEmail || '').toLowerCase(), isMe = sender === myEmail;
+        const canDelete = isMe || ['owner', 'co-owner'].includes(myRole);
         const timeStr = msg.createdAt ? getThailandTimeShort(new Date(msg.createdAt)) : '';
-        return `
-          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-            <div class="text-[10px] font-bold text-[#6E88AD] mb-0.5 px-1">
-              ${isMe ? 'ฉัน' : escapeHtml(msg.senderName || msg.senderEmail)} • ${timeStr}
-            </div>
-            <div class="max-w-[85%] px-3 py-1.5 rounded-2xl text-xs leading-relaxed shadow-2xs ${isMe ? 'bg-[#8BB8F8] text-white rounded-br-xs' : 'bg-white border border-[#DCE7F7] text-[#465369] rounded-bl-xs'}">
-              ${escapeHtml(msg.text)}
-            </div>
-          </div>
-        `;
+        const id = escapeHtml(msg.id || '');
+        const controls = `${isMe ? `<button onclick="editProjectChatMessage('${id}')" class="text-[10px] font-bold text-blue-600 hover:underline">แก้ไข</button>` : ''}${canDelete ? `<button onclick="deleteProjectChatMessage('${id}')" class="text-[10px] font-bold text-rose-600 hover:underline">ลบ</button>` : ''}`;
+        return `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}"><div class="text-[10px] font-bold text-[#6E88AD] mb-0.5 px-1 flex items-center gap-2"><span>${isMe ? 'ฉัน' : escapeHtml(msg.senderName || msg.senderEmail)} • ${timeStr}${msg.editedAt ? ' • แก้ไขแล้ว' : ''}</span><span class="flex gap-2">${controls}</span></div><div class="max-w-[85%] px-3 py-1.5 rounded-2xl text-xs leading-relaxed shadow-2xs whitespace-pre-wrap break-words ${isMe ? 'bg-[#8BB8F8] text-white rounded-br-xs' : 'bg-white border border-[#DCE7F7] text-[#465369] rounded-bl-xs'}">${escapeHtml(msg.text)}</div></div>`;
       }).join('');
-
       box.scrollTop = box.scrollHeight;
+    }
+
+    async function editProjectChatMessage(messageId) {
+      if (!firestoreDb || !activeProjectId || !messageId) return;
+      const msg = activeProjectChatMessages.find(m => m.id === messageId), me = (currentUserEmail || '').toLowerCase();
+      if (!msg || (msg.senderEmail || '').toLowerCase() !== me) return showToast('แก้ไขได้เฉพาะข้อความของตัวเอง', 'error');
+      const value = prompt('แก้ไขข้อความ', msg.text || ''); if (value === null) return;
+      const cleaned = value.trim(); if (!cleaned) return showToast('ข้อความไม่สามารถเว้นว่างได้', 'error');
+      try {
+        const ref = firestoreDb.collection('shared_projects').doc(activeProjectId).collection('messages').doc(messageId);
+        await firestoreDb.runTransaction(async tx => { const snap = await tx.get(ref); if (!snap.exists) throw new Error('ไม่พบข้อความ'); if ((snap.data().senderEmail || '').toLowerCase() !== me) throw new Error('แก้ไขได้เฉพาะข้อความของตัวเอง'); tx.update(ref, { text: cleaned, editedAt: Date.now() }); });
+        showToast('แก้ไขข้อความเรียบร้อยแล้ว', 'success');
+      } catch (err) { showToast('แก้ไขข้อความไม่สำเร็จ: ' + err.message, 'error'); }
+    }
+
+    async function deleteProjectChatMessage(messageId) {
+      if (!firestoreDb || !activeProjectId || !messageId) return;
+      const msg = activeProjectChatMessages.find(m => m.id === messageId); if (!msg) return;
+      const me = (currentUserEmail || '').toLowerCase(), isMine = (msg.senderEmail || '').toLowerCase() === me;
+      if (!isMine && !['owner', 'co-owner'].includes(getActiveProjectRole())) return showToast('เจ้าของหรือรองเจ้าของเท่านั้นที่ลบข้อความของสมาชิกคนอื่นได้', 'error');
+      if (!confirm('ต้องการลบข้อความนี้ใช่หรือไม่?')) return;
+      try {
+        const ref = firestoreDb.collection('shared_projects').doc(activeProjectId).collection('messages').doc(messageId);
+        const projectRef = firestoreDb.collection('shared_projects').doc(activeProjectId);
+        await firestoreDb.runTransaction(async tx => {
+          const projectSnap = await tx.get(projectRef);
+          const snap = await tx.get(ref);
+          if (!snap.exists) return;
+          if (!projectSnap.exists) throw new Error('ไม่พบโปรเจกต์');
+          const projectData = projectSnap.data(), owner = (projectData.ownerEmail || '').toLowerCase();
+          const coOwners = (projectData.coOwnerEmails || []).map(e => (e || '').toLowerCase());
+          const actualRole = owner === me ? 'owner' : coOwners.includes(me) ? 'co-owner' : 'member';
+          const sender = (snap.data().senderEmail || '').toLowerCase();
+          if (sender !== me && !['owner', 'co-owner'].includes(actualRole)) throw new Error('ไม่มีสิทธิ์ลบข้อความนี้');
+          tx.delete(ref);
+        });
+        showToast('ลบข้อความเรียบร้อยแล้ว', 'success');
+      } catch (err) { showToast('ลบข้อความไม่สำเร็จ: ' + err.message, 'error'); }
     }
 
     async function sendProjectChatMessage(event) {

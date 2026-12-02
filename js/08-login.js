@@ -48,6 +48,29 @@
       }).join('');
     }
 
+    // ส่งแจ้งเตือนทุกครั้งที่กดเข้าสู่ระบบ (ทั้งสำเร็จและไม่สำเร็จ)
+    async function notifyLoginAttempt(email, outcome, method = 'email-password') {
+      const endpoint = 'https://asia-southeast1-notebook-65c7c.cloudfunctions.net/logLoginAttempt';
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: String(email || '').trim().toLowerCase(), outcome, method })
+        });
+        if (!response.ok) {
+          const detail = await response.text().catch(() => '');
+          console.error('Discord login notification failed:', response.status, detail);
+          showToast('เข้าสู่ระบบได้ตามปกติ แต่ส่งแจ้งเตือน Discord ไม่สำเร็จ กรุณาตรวจสอบการ Deploy Function', 'warning');
+          return false;
+        }
+        return true;
+      } catch (error) {
+        console.error('Discord login notification request failed:', error);
+        showToast('ติดต่อระบบแจ้งเตือน Discord ไม่ได้ กรุณาตรวจสอบ Cloud Function', 'warning');
+        return false;
+      }
+    }
+
     async function handleMainLoginSubmit(event) {
       event.preventDefault();
       const email = document.getElementById('login-input-email').value.trim().toLowerCase();
@@ -58,12 +81,12 @@
       if (submitBtn) submitBtn.disabled = true;
 
       const authResult = await verifyOrRegisterEmailAccount(email, password);
+      await notifyLoginAttempt(email, authResult.ok ? 'success' : 'failed', 'email-password');
       if (submitBtn) submitBtn.disabled = false;
 
       if (!authResult.ok) {
         return showToast(authResult.error, 'error');
       }
-
       localStorage.setItem(AUTH_SESSION_KEY, email);
       currentUserEmail = email;
       activeSpaceType = 'private';
@@ -94,6 +117,8 @@
         return;
       }
 
+      // แจ้งทุกครั้งที่กด Quick Login; endpoint จะบันทึกผลสำเร็จแยกจากการกรอกรหัสผ่าน
+      await notifyLoginAttempt(normalized, 'success', 'trusted-device');
       localStorage.setItem(AUTH_SESSION_KEY, normalized);
       currentUserEmail = normalized;
       activeSpaceType = 'private';

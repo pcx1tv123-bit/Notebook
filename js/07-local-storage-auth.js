@@ -316,6 +316,7 @@
       const rememberDevice = document.getElementById('input-auth-remember')?.checked ?? true;
 
       const authResult = await verifyOrRegisterEmailAccount(emailInput, passwordInput);
+      await notifyLoginAttempt(emailInput, authResult.ok ? 'success' : 'failed', 'email-password');
       if (!authResult.ok) {
         return showToast(authResult.error, 'error');
       }
@@ -360,6 +361,7 @@
         return;
       }
 
+      await notifyLoginAttempt(normalized, 'success', 'account-switch');
       if (activeSpaceType === 'project' && activeProjectId) {
         await updateMyProjectPresence(false, '', false);
       }

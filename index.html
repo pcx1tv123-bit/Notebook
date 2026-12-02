@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>สมุดบันทึก</title>
   
   <link rel="icon" href="https://i.pinimg.com/736x/c4/a6/a7/c4a6a7fbfb64882ee732969674a39e32.jpg" type="image/png">
@@ -345,6 +345,9 @@
                   <button onclick="openProjectMembersModal()" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                     <span>จัดการสมาชิก</span>
+                  </button>
+                  <button id="btn-collapse-active-project" onclick="collapseSharedProject()" class="hidden retro-btn bg-rose-500 hover:bg-rose-600 text-white border-rose-700 px-2.5 py-1.5 rounded-xl text-xs font-bold items-center gap-1 shrink-0">
+                    <i data-lucide="archive" class="w-3.5 h-3.5"></i><span>ยุบโปรเจกต์</span>
                   </button>
                 </div>
 
