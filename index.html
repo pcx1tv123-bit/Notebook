@@ -376,9 +376,13 @@
 
           <!-- Quick Actions -->
           <div class="flex items-center gap-2 text-xs flex-wrap">
-            <button onclick="openShareFriendsModal()" id="toolbar-share-btn" class="relative retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
-              <i data-lucide="users" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
-              <span id="toolbar-share-label">🤝 เชิญเพื่อน / สลับพื้นที่</span>
+            <button onclick="openCreateProjectModal()" class="retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
+              <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
+              <span>+ สร้างโปรเจกต์ส่วนรวม</span>
+            </button>
+            <button onclick="openInboxInvitesModal()" id="toolbar-inbox-btn" class="relative retro-btn bg-[#FFF0F6] border-[#E57FA6] px-2.5 py-1 rounded-lg font-bold text-[#9E476B] flex items-center gap-1 hover:bg-[#FFE3EE]">
+              <i data-lucide="bell" class="w-3.5 h-3.5 text-[#E57FA6]"></i>
+              <span>คำเชิญโปรเจกต์</span>
               <span id="invite-badge-count" class="hidden -top-2 -right-2 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF4D8D] text-white text-[10px] font-extrabold flex items-center justify-center border border-white animate-bounce">0</span>
             </button>
             <button onclick="openAuthModal()" id="toolbar-account-btn" class="retro-btn bg-[#EBF4FF] border-[#5B8FD9] px-2.5 py-1 rounded-lg font-bold text-[#3A5A8C] flex items-center gap-1.5 hover:bg-[#DCEBFF]">
@@ -388,19 +392,6 @@
             <button onclick="openStickyModal()" class="retro-btn bg-[#FFF7D6] border-[#D4A024] px-2.5 py-1 rounded-lg font-bold text-[#6E5D28] flex items-center gap-1 hover:bg-[#FEF0B8]">
               <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-500"></i>
               <span>+ เพิ่มโพสต์อิท</span>
-            </button>
-            <label class="cursor-pointer retro-btn bg-[#F3EFFF] border-[#8B78E6] px-2.5 py-1 rounded-lg font-bold text-[#6B54B8] flex items-center gap-1 hover:bg-[#E9E2FF]">
-              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-              <span>เพิ่มรูปเข้าคลัง</span>
-              <input type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)" />
-            </label>
-            <button onclick="openProfileModal()" class="retro-btn px-2.5 py-1 rounded-lg font-semibold text-[#4A6B9C] flex items-center gap-1">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span class="hidden sm:inline">แต่งโปรไฟล์</span>
-            </button>
-            <button onclick="openModal('modal-backup')" class="retro-btn px-2.5 py-1 rounded-lg font-semibold text-[#4A6B9C] flex items-center gap-1">
-              <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-500"></i>
-              <span class="hidden sm:inline">สำรองข้อมูล</span>
             </button>
           </div>
         </div>
@@ -431,93 +422,136 @@
           <p id="profile-display-handle" class="text-xs font-semibold text-[#8A9BB5] mt-0.5">
             @harumemo • สมุดบันทึก คลังเก็บรูปภาพ ปฏิทิน และตารางงานประจำวัน
           </p>
+          <p id="profile-display-bio" class="max-w-lg mx-auto text-xs text-[#6E88AD] mt-1.5 leading-relaxed">
+            พื้นที่เก็บข้อมูล อัปโหลดรูปภาพ ฝากลิงก์หนังและอนิเมะเรื่องโปรด เขียนไดอารี่ลงปฏิทิน และจัดตารางงาน ✨
+          </p>
 
-          <!-- Signed-In Email & Shared Room Pill -->
-          <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+          <!-- Signed-In Email & Space Mode Pill -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
             <button onclick="openAuthModal()" id="profile-email-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border-2 border-[#B8D2F8] hover:border-[#5B8FD9] text-xs font-bold text-[#3A5A8C] shadow-2xs transition-all">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               <span id="profile-email-text">โหมดผู้เยี่ยมชม (Guest) • คลิกเพื่อเข้าสู่ระบบด้วยเมล</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6E94C7]"></i>
             </button>
-            <button onclick="openShareFriendsModal()" id="profile-cloud-room-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9F7EF] border-2 border-[#73C7A1] hover:bg-[#D5F0E2] text-xs font-bold text-[#2E7D52] shadow-2xs transition-all">
-              <span>🤝 จัดการเพื่อนที่ซิงก์กัน</span>
-            </button>
+            <span id="current-space-lock-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3EFFF] border-2 border-[#A78BFA] text-xs font-bold text-[#5B3E9E] shadow-2xs">
+              <span>🔒 พื้นที่ส่วนตัวของฉัน (ไม่สามารถแชร์ได้)</span>
+            </span>
           </div>
 
-          <!-- ==================== WORKSPACE SWITCHER BAR (ของฉัน vs ของเพื่อน) ==================== -->
-          <div id="workspace-switcher-container" class="mt-3 max-w-2xl mx-auto bg-white/95 border-2 border-[#B8D2F8] rounded-2xl p-2 shadow-2xs">
-            <div class="flex flex-wrap items-center justify-center gap-1.5" id="workspace-switcher-pills">
-              <!-- Rendered dynamically by renderWorkspaceSwitcher() -->
-            </div>
-            <div id="viewing-friend-banner" class="hidden mt-2 pt-2 border-t border-dashed border-[#F7C6D9] flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
-              <div class="flex items-center gap-1.5 text-[#9E476B] font-bold">
-                <span>👀 กำลังเปิดดูพื้นที่ของ:</span>
-                <span id="viewing-friend-email-label" class="underline">friend@gmail.com</span>
-                <span id="viewing-friend-perm-badge" class="px-2 py-0.5 rounded-full bg-[#FFE3EE] text-[#C94A7C] text-[10px]">สิทธิ์: ดูอย่างเดียว</span>
-              </div>
-              <button onclick="switchWorkspaceTarget(null)" class="px-2.5 py-1 rounded-lg bg-[#8BB8F8] hover:bg-[#76A9F5] text-white font-bold text-[11px]">
-                🏠 กลับพื้นที่ของฉัน
-              </button>
-            </div>
-          </div>
-
-          <!-- ==================== REAL-TIME INCOMING INVITES BANNER ==================== -->
-          <div id="incoming-invites-banner" class="hidden mt-3 max-w-2xl mx-auto p-3 rounded-2xl border-2 border-[#F48FB1] bg-gradient-to-r from-[#FFF0F6] via-[#FFFDF8] to-[#EBF4FF] shadow-sm text-left">
-            <!-- Rendered dynamically when a friend invites your email -->
-          </div>
-
-          <!-- Quick Shortcut Circular Buttons -->
-          <div class="flex items-center justify-center gap-3 my-3 text-[#E57FA6]">
-            <button onclick="openNoteModal()" class="w-9 h-9 rounded-full bg-white border-2 border-[#FAD2E1] hover:border-[#E57FA6] flex items-center justify-center shadow-2xs hover:scale-110 transition-all" title="จดโน้ต/บันทึกใหม่">
-              <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-            </button>
-            <label class="cursor-pointer w-9 h-9 rounded-full bg-white border-2 border-[#FAD2E1] hover:border-[#E57FA6] flex items-center justify-center shadow-2xs hover:scale-110 transition-all" title="อัปโหลดรูปภาพเข้าคลัง">
-              <i data-lucide="image-plus" class="w-4 h-4"></i>
-              <input type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)" />
-            </label>
-            <button onclick="jumpToTodayCalendar()" class="w-9 h-9 rounded-full bg-white border-2 border-[#FAD2E1] hover:border-[#E57FA6] flex items-center justify-center shadow-2xs hover:scale-110 transition-all" title="เขียนบันทึกวันนี้ในปฏิทิน">
-              <i data-lucide="calendar-heart" class="w-4 h-4"></i>
-            </button>
-            <button onclick="openMediaModal()" class="w-9 h-9 rounded-full bg-white border-2 border-[#FAD2E1] hover:border-[#E57FA6] flex items-center justify-center shadow-2xs hover:scale-110 transition-all" title="ฝากหนัง / อนิเมะใหม่">
-              <i data-lucide="clapperboard" class="w-4 h-4"></i>
-            </button>
-            <button onclick="openTaskModal()" class="w-9 h-9 rounded-full bg-white border-2 border-[#FAD2E1] hover:border-[#E57FA6] flex items-center justify-center shadow-2xs hover:scale-110 transition-all" title="เพิ่มตารางงานใหม่">
-              <i data-lucide="list-plus" class="w-4 h-4"></i>
-            </button>
-            <button onclick="exportAllNotesTxt()" class="w-9 h-9 rounded-full bg-white border-2 border-[#FAD2E1] hover:border-[#E57FA6] flex items-center justify-center shadow-2xs hover:scale-110 transition-all" title="ส่งออกโน้ตทั้งหมดเป็น .txt">
-              <i data-lucide="download" class="w-4 h-4"></i>
-            </button>
-          </div>
-
-          <p id="profile-display-bio" class="max-w-xl mx-auto text-xs sm:text-sm text-[#6C7D96] leading-relaxed font-medium px-2">
-            พื้นที่เก็บข้อมูล อัปโหลดและดาวน์โหลดรูปภาพ จดไอเดีย เขียนไดอารี่ลงปฏิทิน และจัดตารางงาน ✨
-          </p>
-
-          <!-- Live Thailand Time Widget (Asia/Bangkok UTC+7) -->
-          <div class="mt-3 flex justify-center">
-            <div class="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#EBF4FF] via-white to-[#FFF0F6] border-2 border-[#8BB8F8] px-4 py-1.5 rounded-2xl shadow-2xs">
-              <span class="text-base animate-pulse">🇹🇭</span>
-              <div class="text-left leading-tight">
-                <div class="flex items-center gap-1.5">
-                  <span id="header-thai-time" class="font-cute font-bold text-sm sm:text-base text-[#3A5A8C] tabular-nums">13:42:00 น.</span>
-                  <span class="px-1.5 py-0.5 rounded-md bg-[#8BB8F8] text-white text-[9px] font-bold">เวลาไทย GMT+7</span>
+          <!-- ==================== DISCORD / LINE STYLE SPACE & PROJECT HUB ==================== -->
+          <div id="workspace-switcher-container" class="mt-3 max-w-4xl mx-auto bg-white/95 border-2 border-[#8BB8F8] rounded-2xl p-3 shadow-xs text-left">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+              
+              <!-- ZONE A: STRICTLY PRIVATE SPACE -->
+              <div class="md:col-span-4 bg-[#F6F2FF] border-2 border-[#D4C9FF] rounded-xl p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-extrabold text-[#5B3E9E] flex items-center gap-1">
+                    <span>🔒 พื้นที่ส่วนตัวของฉัน</span>
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded bg-white text-[#7C3AED] text-[9px] font-bold border border-[#D4C9FF]">Private 100%</span>
                 </div>
-                <div id="header-thai-date" class="text-[11px] font-semibold text-[#6E88AD]">วันอังคารที่ 1 ธันวาคม พ.ศ. 2569</div>
+                <button onclick="switchToPrivateSpace()" id="btn-switch-private" class="w-full px-3 py-2 rounded-xl text-xs font-cute font-bold flex items-center justify-between gap-2 transition-all bg-[#A78BFA] text-white border-2 border-[#7C3AED] shadow-2xs">
+                  <span class="truncate">🏠 สมุดบันทึกส่วนตัวของฉัน</span>
+                  <span class="text-[10px] shrink-0">🔒</span>
+                </button>
+                <p class="text-[10px] text-[#7D68C9] mt-1.5 leading-tight">
+                  * ข้อมูลในโซนนี้เป็นความลับของคุณคนเดียว ไม่สามารถเชิญหรือแชร์ให้ใครได้
+                </p>
               </div>
+
+              <!-- ZONE B: SHARED GROUP PROJECTS -->
+              <div class="md:col-span-8 bg-[#F2FBF7] border-2 border-[#B7ECD3] rounded-xl p-2.5 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                  <span class="text-[11px] font-extrabold text-[#2E7D52] flex items-center gap-1">
+                    <span>🌐 โปรเจกต์ส่วนรวม (แยกกลุ่มตามโปรเจกต์)</span>
+                  </span>
+                  <button onclick="openCreateProjectModal()" class="px-2.5 py-0.5 rounded-lg bg-[#73C7A1] hover:bg-[#61B891] text-white font-bold text-[11px] flex items-center gap-1 shadow-2xs">
+                    <span>+ สร้างโปรเจกต์ใหม่</span>
+                  </button>
+                </div>
+                <div id="shared-projects-pills" class="flex flex-wrap items-center gap-1.5 min-h-[36px]">
+                  <!-- Rendered dynamically by renderWorkspaceSwitcher() -->
+                </div>
+                <p class="text-[10px] text-[#559676] mt-1.5 leading-tight">
+                  * สร้างโปรเจกต์ใหม่แล้วดึงเฉพาะเพื่อนที่ต้องการเข้ากลุ่มได้เลย แต่ละโปรเจกต์แยกข้อมูลและแชทกันอิสระ
+                </p>
+              </div>
+
             </div>
           </div>
 
-          <!-- Live Status Counters -->
-          <div class="mt-2.5 inline-flex flex-wrap items-center justify-center gap-2 bg-white/95 border border-[#DCE7F7] px-4 py-1.5 rounded-full text-[11px] font-bold shadow-2xs">
-            <span id="stat-notes-summary" class="text-[#5B8FD9]">📝 0 โน้ต</span>
-            <span class="text-[#DCE7F7]">|</span>
-            <span id="stat-images-summary" class="text-[#8B5CF6]">🖼️ 0 รูปภาพ</span>
-            <span class="text-[#DCE7F7]">|</span>
-            <span id="stat-media-summary" class="text-[#D97706]">🎬 0 หนัง/อนิเมะ</span>
-            <span class="text-[#DCE7F7]">|</span>
-            <span id="stat-diary-summary" class="text-[#E57FA6]">📅 0 วันที่มีบันทึก</span>
-            <span class="text-[#DCE7F7]">|</span>
-            <span id="stat-tasks-summary" class="text-[#4B9B76]">⏰ งานวันนี้ 0/0</span>
+          <!-- ==================== REAL-TIME INCOMING PROJECT INVITES BANNER ==================== -->
+          <div id="incoming-invites-banner" class="hidden mt-3 max-w-4xl mx-auto p-3 rounded-2xl border-2 border-[#F48FB1] bg-gradient-to-r from-[#FFF0F6] via-[#FFFDF8] to-[#EBF4FF] shadow-sm text-left">
+            <!-- Rendered dynamically when invited to a Shared Project -->
+          </div>
+        </section>
+
+        <!-- ==================== CENTRAL SHARED PROJECT HUB & LIVE GROUP CHAT (ONLY VISIBLE IN SHARED PROJECTS) ==================== -->
+        <section id="shared-project-hub-section" class="hidden mx-4 sm:mx-6 mt-4 bg-gradient-to-r from-[#EBF4FF] via-[#FFFDF8] to-[#E9F7EF] border-2 border-[#6E94C7] rounded-2xl p-4 shadow-xs">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            
+            <!-- Left: Project Info & Member Management (Invite B, C, etc.) -->
+            <div class="lg:col-span-5 bg-white/95 border-2 border-[#DCE7F7] rounded-xl p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded-full bg-[#E9F7EF] border border-[#73C7A1] text-[#2E7D52] text-[10px] font-extrabold">
+                      🌐 โปรเจกต์ส่วนรวม (Shared Project)
+                    </span>
+                    <h2 id="active-project-title" class="font-cute font-bold text-base sm:text-lg text-[#3A5A8C] mt-1">
+                      ชื่อโปรเจกต์ส่วนรวม
+                    </h2>
+                    <p id="active-project-owner" class="text-[11px] text-[#6E88AD]">สร้างโดย: owner@gmail.com</p>
+                  </div>
+                  <button onclick="openProjectMembersModal()" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                    <span>+ ดึงเพื่อนเข้าโปรเจกต์</span>
+                  </button>
+                </div>
+
+                <!-- Member Avatars / Badges -->
+                <div class="mt-3">
+                  <p class="text-[11px] font-bold text-[#5B8FD9] mb-1.5">👥 สมาชิกในโปรเจกต์นี้:</p>
+                  <div id="active-project-members-badges" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-[#DCE7F7] flex items-center justify-between text-[11px]">
+                <span class="text-[#6E88AD]">ทุกคนในโปรเจกต์นี้แก้ไขโน้ต/ตารางงานร่วมกันได้</span>
+                <button onclick="switchToPrivateSpace()" class="text-[#5B3E9E] font-bold hover:underline">
+                  🔒 กลับพื้นที่ส่วนตัวของฉัน
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Central Live Group Chat Box -->
+            <div class="lg:col-span-7 bg-white border-2 border-[#B8D2F8] rounded-xl p-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-[#DCE7F7] pb-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-[#8BB8F8] text-white flex items-center justify-center text-sm">💬</span>
+                  <div>
+                    <h3 class="font-cute font-bold text-sm text-[#3A5A8C]">กล่องพูดคุย & อัปเดตงานส่วนรวม (Team Chat)</h3>
+                    <p class="text-[10px] text-[#6E88AD]">คุยงาน นัดหมาย หรือแปะข้อความถึงสมาชิกในโปรเจกต์นี้แบบสดๆ</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold">● Live Sync</span>
+              </div>
+
+              <!-- Chat Messages Feed -->
+              <div id="project-chat-messages" class="h-40 overflow-y-auto space-y-2 pr-1 py-1 bg-[#F8FBFF] rounded-xl p-2.5 border border-[#E6EFFB]">
+                <!-- Chat messages rendered dynamically -->
+              </div>
+
+              <!-- Send Chat Input -->
+              <form onsubmit="sendProjectChatMessage(event)" class="mt-2 flex items-center gap-2">
+                <input type="text" id="input-project-chat" placeholder="พิมพ์ข้อความพูดคุยหรืออัปเดตงานให้เพื่อนในโปรเจกต์เห็น..." class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-xs font-medium" />
+                <button type="submit" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0">
+                  <span>ส่งข้อความ</span>
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                </button>
+              </form>
+            </div>
+
           </div>
         </section>
 
@@ -922,9 +956,13 @@
       <span>HaruMemo Quick Menu</span>
     </div>
     <div class="space-y-1 text-xs font-bold text-[#465369]">
-      <button onclick="openShareFriendsModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#E9F7EF] hover:bg-[#D5F0E2] flex items-center gap-2.5 text-left text-[#2E7D52]">
-        <i data-lucide="users" class="w-4 h-4 text-[#2E7D52]"></i>
-        <span>เชิญเพื่อนผ่านอีเมล / สลับพื้นที่</span>
+      <button onclick="switchToPrivateSpace(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#F3EFFF] hover:bg-[#E9E2FF] flex items-center gap-2.5 text-left text-[#5B3E9E]">
+        <i data-lucide="lock" class="w-4 h-4 text-[#7C3AED]"></i>
+        <span>พื้นที่ส่วนตัวของฉัน (Private)</span>
+      </button>
+      <button onclick="openCreateProjectModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#E9F7EF] hover:bg-[#D5F0E2] flex items-center gap-2.5 text-left text-[#2E7D52]">
+        <i data-lucide="folder-plus" class="w-4 h-4 text-[#2E7D52]"></i>
+        <span>+ สร้างโปรเจกต์ส่วนรวมใหม่</span>
       </button>
       <button onclick="openAuthModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#EBF4FF] hover:bg-[#DCEBFF] flex items-center gap-2.5 text-left text-[#3A5A8C]">
         <i data-lucide="user-check" class="w-4 h-4 text-[#5B8FD9]"></i>
@@ -949,80 +987,92 @@
       </label>
       <button onclick="openTaskModal(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-[#E9F7EF] flex items-center gap-2.5 text-left">
         <i data-lucide="calendar-plus" class="w-4 h-4 text-[#4B9B76]"></i>
-        <span>เพิ่มตารางงานประจำวัน</span>
+        <span>เพิ่มตารางงานใหม่</span>
       </button>
-      <button onclick="jumpToTodayCalendar(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-[#FFF0F6] flex items-center gap-2.5 text-left">
-        <i data-lucide="pen-tool" class="w-4 h-4 text-[#E57FA6]"></i>
-        <span>เขียนบันทึกประจำวัน (วันนี้)</span>
-      </button>
-      <hr class="border-[#DCE7F7] my-1"/>
-      <button onclick="openModal('modal-backup'); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2.5 text-left text-[#6E88AD]">
-        <i data-lucide="database" class="w-4 h-4"></i>
-        <span>สำรองข้อมูล JSON & รีเซ็ต</span>
+      <button onclick="openModal('modal-backup'); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 flex items-center gap-2.5 text-left">
+        <i data-lucide="download" class="w-4 h-4 text-[#6E88AD]"></i>
+        <span>สำรองข้อมูล & กู้คืน (.json)</span>
       </button>
     </div>
   </div>
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast-container" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ==================== RETRO PASTEL MODALS ==================== -->
-
-  <!-- Modal: Email-to-Email Friend Sharing & Workspace Switcher -->
-  <div id="modal-share-friends" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
-    <div class="retro-window max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+  <!-- Modal: Create New Shared Group Project -->
+  <div id="modal-create-project" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
       <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
-        <span class="font-cute font-bold text-sm text-[#35527A]">🤝 แชร์ฐานข้อมูล & ซิงก์กับอีเมลเพื่อน</span>
-        <button onclick="closeModal('modal-share-friends')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        <span class="font-cute font-bold text-sm text-[#35527A]">🌐 สร้างโปรเจกต์ส่วนรวมใหม่ (New Shared Project)</span>
+        <button onclick="closeModal('modal-create-project')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs overflow-y-auto text-[#465369]">
+        <div class="p-3 rounded-2xl bg-[#E9F7EF] border-2 border-[#73C7A1] space-y-1">
+          <p class="font-cute font-bold text-sm text-[#2E7D52]">✨ แยกพื้นที่ทำงานกลุ่มออกจากพื้นที่ส่วนตัว 100%</p>
+          <p class="text-[11px] text-[#3B6E52]">โปรเจกต์นี้จะมีกล่องแชทพูดคุย สมุดบันทึก ปฏิทิน ตารางงาน คลังรูป และลิสต์หนัง/อนิเมะแยกต่างหากสำหรับสมาชิกในกลุ่มนี้เท่านั้น</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">ชื่อโปรเจกต์ส่วนรวม *</label>
+          <input type="text" id="input-new-project-name" placeholder="เช่น โปรเจกต์กลุ่มวิชา AI, ทริปเที่ยวเชียงใหม่, ทีมอ่านหนังสือ" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-sm font-bold text-[#3A5A8C]" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">คำอธิบายโปรเจกต์ (ไม่บังคับ)</label>
+          <input type="text" id="input-new-project-desc" placeholder="เช่น พื้นที่แชร์ตารางงานและลิงก์ของกลุ่มเรา" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#DCE7F7] focus:border-[#8BB8F8] focus:outline-none text-xs" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#3A5A8C] mb-1">เชิญเพื่อนเข้าโปรเจกต์ทันที (ใส่อีเมลคั่นด้วยเครื่องหมายจุลภาค , ได้)</label>
+          <input type="text" id="input-new-project-invites" placeholder="เช่น friend_b@gmail.com, friend_c@gmail.com" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#A3D9B8] focus:border-[#4B9B76] focus:outline-none text-xs font-semibold" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-create-project')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">ยกเลิก</button>
+          <button type="button" onclick="createNewSharedProject()" class="retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] px-4 py-2 rounded-xl font-bold">
+            🚀 สร้างโปรเจกต์และเข้าใช้งานทันที
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Project Members & Invite Friends to Active Project -->
+  <div id="modal-project-members" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">👥 ดึงเพื่อนเข้าโปรเจกต์ส่วนรวมนี้</span>
+        <button onclick="closeModal('modal-project-members')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
       </div>
       <div class="p-5 space-y-4 text-xs overflow-y-auto text-[#465369]">
-        
-        <!-- Invite Friend Form -->
-        <div class="p-3.5 rounded-2xl bg-[#E9F7EF] border-2 border-[#73C7A1] space-y-2.5">
-          <p class="font-cute font-bold text-sm text-[#2E7D52]">✉️ เชิญเพื่อนเข้ามาเห็นแผนจัดการของฉัน</p>
-          <p class="text-[11px] text-[#3B6E52]">ใส่อีเมลของเพื่อน (เช่น นาย B) เพื่ออนุญาตให้เข้าถึงพื้นที่ข้อมูลของคุณได้เฉพาะคนที่ได้รับเชิญ</p>
-          
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input type="email" id="input-invite-friend-email" placeholder="อีเมลเพื่อน เช่น b@gmail.com" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white border-2 border-[#A3D9B8] focus:border-[#4B9B76] focus:outline-none text-xs font-bold" />
-            <select id="input-invite-friend-perm" class="px-2.5 py-2 rounded-xl bg-white border-2 border-[#A3D9B8] font-bold text-xs text-[#2E7D52]">
-              <option value="edit">✏️ แก้ไขร่วมกันได้</option>
-              <option value="view">👀 ดูอย่างเดียว</option>
-            </select>
-          </div>
-
-          <button type="button" onclick="inviteFriendByEmail()" class="w-full retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] py-2 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5">
-            <i data-lucide="user-plus" class="w-4 h-4"></i>
-            <span>ส่งสิทธิ์ซิงก์ให้อีเมลนี้ทันที ✨</span>
-          </button>
-        </div>
-
-        <!-- Group 1: My Workspace & People I Invited -->
-        <div class="bg-white p-3.5 rounded-2xl border-2 border-[#DCE7F7] space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-cute font-bold text-sm text-[#3A5A8C]">🏠 โซน 1: พื้นที่ของฉัน & เพื่อนที่ฉันอนุญาต</span>
-            <button onclick="switchWorkspaceTarget(null); closeModal('modal-share-friends');" class="px-2.5 py-1 rounded-lg bg-[#EBF4FF] text-[#3A5A8C] font-bold text-[11px] hover:bg-blue-100">
-              เปิดพื้นที่ของฉัน
+        <div class="p-3.5 rounded-2xl bg-[#EBF4FF] border-2 border-[#8BB8F8] space-y-2">
+          <p class="font-cute font-bold text-sm text-[#3A5A8C]">✉️ เพิ่มเพื่อนเข้ามาในโปรเจกต์: <span id="modal-members-project-name" class="underline"></span></p>
+          <div class="flex gap-2">
+            <input type="email" id="input-add-project-member-email" placeholder="พิมพ์อีเมลเพื่อน เช่น c@gmail.com" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-[#B8D2F8] focus:border-[#5B8FD9] focus:outline-none text-xs font-bold" />
+            <button type="button" onclick="inviteMemberToActiveProject()" class="retro-btn bg-[#8BB8F8] hover:bg-[#76A9F5] text-white border-[#5B8FD9] px-3 py-2 rounded-xl font-bold shrink-0">
+              + ดึงเข้ากลุ่ม
             </button>
           </div>
-          <div id="my-invited-friends-list" class="space-y-1.5"></div>
         </div>
 
-        <!-- Group 2: Friends Who Shared With Me & Pending Invites -->
-        <div class="bg-[#FFF4F8] p-3.5 rounded-2xl border-2 border-[#F7C6D9] space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-cute font-bold text-sm text-[#9E476B]">💌 คำเชิญ & พื้นที่ของเพื่อนที่แชร์ให้ฉัน</span>
-            <span class="text-[10px] font-bold text-[#B86A8B]">กดยืนยันหรือสลับพื้นที่ได้ทันที</span>
-          </div>
-          <div id="shared-with-me-list" class="space-y-1.5"></div>
+        <div class="space-y-2">
+          <p class="font-bold text-[#3A5A8C]">📋 รายชื่อสมาชิกและสถานะคำเชิญในโปรเจกต์นี้:</p>
+          <div id="active-project-members-detail-list" class="space-y-1.5"></div>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- Optional Cloud Sync Connection Footer -->
-        <div class="pt-2 border-t border-[#DCE7F7] flex items-center justify-between text-[11px] text-[#6E88AD]">
-          <span>ต้องการซิงก์ข้ามคนละเครื่องแบบเรียลไทม์?</span>
-          <button type="button" onclick="closeModal('modal-share-friends'); openModal('modal-cloud');" class="text-[#5B8FD9] font-bold hover:underline">
-            ☁️ ตั้งค่า Cloud Server
-          </button>
-        </div>
+  <!-- Modal: Incoming Project Invites Inbox -->
+  <div id="modal-inbox-invites" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#35527A]/45 backdrop-blur-xs p-4">
+    <div class="retro-window max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="retro-titlebar px-4 py-2 flex items-center justify-between shrink-0">
+        <span class="font-cute font-bold text-sm text-[#35527A]">💌 กล่องคำเชิญเข้าร่วมโปรเจกต์ส่วนรวม</span>
+        <button onclick="closeModal('modal-inbox-invites')" class="w-6 h-6 rounded bg-white border border-[#6E94C7] flex items-center justify-center text-xs"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs overflow-y-auto text-[#465369]">
+        <p class="text-[11px] text-[#6E88AD]">เมื่อเพื่อนสร้างโปรเจกต์และใส่อีเมลของคุณ รายการคำเชิญจะปรากฏที่นี่ให้กดยืนยันเข้าร่วมได้ทันที</p>
+        <div id="modal-inbox-invites-list" class="space-y-2"></div>
       </div>
     </div>
   </div>
@@ -1856,15 +1906,21 @@
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let currentUserEmail = null;
-    let activeWorkspaceOwnerEmail = null; // null = viewing own workspace, string = viewing friend's workspace
+    let activeSpaceType = 'private'; // 'private' = พื้นที่ส่วนตัวของฉัน (ห้ามแชร์) | 'project' = โปรเจกต์ส่วนรวม
+    let activeProjectId = null;
+    let activeProjectMeta = null;
+
     let dbInstance = null;
     let firestoreDb = null;
     let cloudUnsubscribe = null;
+    let chatUnsubscribe = null;
+    let myProjectsUnsubscribe = null;
     let invitesUnsubscribe = null;
-    let outgoingInvitesUnsubscribe = null;
     let isApplyingCloudSnapshot = false;
-    let cloudIncomingInvites = []; // คำเชิญที่เพื่อนส่งมาหาเรา (ทั้ง pending และ accepted)
-    let cloudOutgoingInvites = []; // คำเชิญที่เราส่งไปหาเพื่อน
+
+    let myJoinedProjects = []; // โปรเจกต์ส่วนรวมทั้งหมดที่เราเป็นเจ้าของหรือเข้าร่วมแล้ว
+    let cloudIncomingInvites = []; // คำเชิญเข้าร่วมโปรเจกต์ที่ส่งมาหาอีเมลเรา
+    let activeProjectChatMessages = []; // ข้อความแชทในโปรเจกต์ส่วนรวมปัจจุบัน
 
     let editingNoteId = null;
     let editingTaskId = null;
@@ -1874,139 +1930,224 @@
     let tempAvatarDataUrl = '';
     let tempMediaCoverUrl = '';
 
-    // ==================== EMAIL-TO-EMAIL WORKSPACE SHARING & SWITCHER ====================
-    function getShareRegistry() {
-      try {
-        return JSON.parse(localStorage.getItem(SHARE_REGISTRY_KEY) || '[]');
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveShareRegistry(list) {
-      localStorage.setItem(SHARE_REGISTRY_KEY, JSON.stringify(list));
-    }
-
-    function getEffectiveTargetEmail() {
-      return activeWorkspaceOwnerEmail || currentUserEmail;
-    }
-
-    function getCurrentWorkspacePermission() {
-      if (!activeWorkspaceOwnerEmail || !currentUserEmail) return 'owner';
-      if (activeWorkspaceOwnerEmail === currentUserEmail) return 'owner';
-
-      const cloudRel = cloudIncomingInvites.find(
-        r => r.fromEmail === activeWorkspaceOwnerEmail && r.toEmail === currentUserEmail && r.status === 'accepted'
-      );
-      if (cloudRel) return cloudRel.permission || 'view';
-
-      const registry = getShareRegistry();
-      const rel = registry.find(r => r.ownerEmail === activeWorkspaceOwnerEmail && r.guestEmail === currentUserEmail);
-      return rel ? rel.permission : 'none';
-    }
-
-    function openShareFriendsModal() {
+    // ==================== PRIVATE SPACE VS SHARED GROUP PROJECTS ====================
+    function openCreateProjectModal() {
       if (!currentUserEmail) {
-        showToast('กรุณาเข้าสู่ระบบด้วยอีเมลก่อนใช้งานระบบแชร์กับเพื่อน 📧', 'info');
+        showToast('กรุณาเข้าสู่ระบบด้วยอีเมลก่อนสร้างโปรเจกต์ส่วนรวม 📧', 'info');
         openAuthModal();
         return;
       }
-      renderShareModalLists();
-      openModal('modal-share-friends');
+      document.getElementById('input-new-project-name').value = '';
+      document.getElementById('input-new-project-desc').value = '';
+      document.getElementById('input-new-project-invites').value = '';
+      openModal('modal-create-project');
     }
 
-    async function inviteFriendByEmail() {
+    async function createNewSharedProject() {
       if (!currentUserEmail) return showToast('กรุณาเข้าสู่ระบบด้วยอีเมลก่อน', 'error');
-      const friendEmail = document.getElementById('input-invite-friend-email').value.trim().toLowerCase();
-      const permission = document.getElementById('input-invite-friend-perm').value || 'edit';
+      const name = document.getElementById('input-new-project-name').value.trim();
+      const desc = document.getElementById('input-new-project-desc').value.trim();
+      const rawInvites = document.getElementById('input-new-project-invites').value.trim();
 
-      if (!friendEmail || !friendEmail.includes('@')) {
-        return showToast('กรุณากรอกอีเมลของเพื่อนให้ถูกต้อง', 'error');
-      }
-      if (friendEmail === currentUserEmail) {
-        return showToast('ไม่สามารถเชิญอีเมลของตัวเองได้', 'info');
-      }
+      if (!name) return showToast('กรุณาตั้งชื่อโปรเจกต์ส่วนรวม', 'error');
 
-      const registry = getShareRegistry();
-      const existing = registry.find(r => r.ownerEmail === currentUserEmail && r.guestEmail === friendEmail);
-      if (existing) {
-        existing.permission = permission;
-      } else {
-        registry.push({
-          id: 'shr-' + Date.now(),
-          ownerEmail: currentUserEmail,
-          guestEmail: friendEmail,
-          permission,
-          status: 'pending',
-          createdAt: getTodayISO()
-        });
-      }
-      saveShareRegistry(registry);
+      const projectId = 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const myEmail = currentUserEmail.trim().toLowerCase();
+      const inviteEmails = rawInvites
+        ? rawInvites.split(',').map(e => e.trim().toLowerCase()).filter(e => e && e.includes('@') && e !== myEmail)
+        : [];
+
+      const projectMeta = {
+        id: projectId,
+        name,
+        description: desc || `โปรเจกต์ส่วนรวมของ ${name}`,
+        ownerEmail: myEmail,
+        ownerName: myEmail.split('@')[0],
+        members: [myEmail],
+        pendingEmails: inviteEmails,
+        createdAt: Date.now()
+      };
+
+      // สร้าง State เริ่มต้นใหม่เอี่ยมสำหรับโปรเจกต์นี้โดยเฉพาะ (ไม่ปนกับพื้นที่ส่วนตัว)
+      const freshProjectState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      freshProjectState.profile.name = `🌐 ${name}`;
+      freshProjectState.profile.handle = `โปรเจกต์ส่วนรวม • สมาชิก ${1 + inviteEmails.length} คน`;
+      freshProjectState.profile.bio = desc || 'พื้นที่ทำงานร่วมกันสำหรับสมาชิกในโปรเจกต์นี้ ✨';
 
       if (firestoreDb) {
         try {
-          const inviteId = `${currentUserEmail}_to_${friendEmail}`.replace(/[^a-zA-Z0-9_@.-]/g, '_');
-          await firestoreDb.collection('workspace_invites').doc(inviteId).set({
-            fromEmail: currentUserEmail,
-            fromName: state.profile?.name || currentUserEmail.split('@')[0],
-            toEmail: friendEmail,
-            permission,
-            status: 'pending',
-            updatedAt: Date.now()
+          await firestoreDb.collection('shared_projects').doc(projectId).set({
+            ...projectMeta,
+            payload: JSON.stringify(freshProjectState),
+            updatedAt: new Date().toISOString()
           });
-          // อัปโหลดข้อมูลพื้นที่ของฉันขึ้น Cloud ทันทีเพื่อให้เพื่อนกดเข้าดูได้เลย
-          pushStateToCloud(currentUserEmail);
-        } catch (e) {
-          console.error('Cloud invite error:', e);
-          showToast('เกิดข้อผิดพลาดในการส่งคำเชิญขึ้น Cloud: ' + e.message, 'error');
+
+          // ส่งคำเชิญไปยังเพื่อนแต่ละคนที่ระบุ
+          for (const friendEmail of inviteEmails) {
+            const inviteId = `${projectId}_to_${friendEmail}`.replace(/[^a-zA-Z0-9_@.-]/g, '_');
+            await firestoreDb.collection('project_invites').doc(inviteId).set({
+              projectId,
+              projectName: name,
+              fromEmail: myEmail,
+              fromName: myEmail.split('@')[0],
+              toEmail: friendEmail,
+              status: 'pending',
+              createdAt: Date.now()
+            });
+          }
+
+          // ส่งข้อความต้อนรับในกล่องแชทของโปรเจกต์
+          await firestoreDb.collection('shared_projects').doc(projectId).collection('messages').add({
+            senderEmail: myEmail,
+            senderName: myEmail.split('@')[0],
+            text: `🎉 สร้างโปรเจกต์ส่วนรวม "${name}" เรียบร้อยแล้ว! ยินดีต้อนรับสมาชิกทุกคน`,
+            createdAt: Date.now()
+          });
+        } catch (err) {
+          console.error('Create project error:', err);
+          showToast('เกิดข้อผิดพลาดในการสร้างโปรเจกต์บน Cloud: ' + err.message, 'error');
           return;
+        }
+      } else {
+        // Fallback Local
+        const localProjects = JSON.parse(localStorage.getItem('haru_local_projects_v1') || '[]');
+        localProjects.push({ ...projectMeta, payload: JSON.stringify(freshProjectState) });
+        localStorage.setItem('haru_local_projects_v1', JSON.stringify(localProjects));
+      }
+
+      closeModal('modal-create-project');
+      await switchToSharedProject(projectId);
+      showToast(`สร้างโปรเจกต์ "${name}" สำเร็จ! ${inviteEmails.length > 0 ? `ส่งคำเชิญถึงเพื่อน ${inviteEmails.length} คนแล้ว` : ''} 🌐`, 'success');
+    }
+
+    async function switchToPrivateSpace() {
+      activeSpaceType = 'private';
+      activeProjectId = null;
+      activeProjectMeta = null;
+
+      if (chatUnsubscribe) {
+        chatUnsubscribe();
+        chatUnsubscribe = null;
+      }
+
+      await loadStateFromDB();
+      initCloudSyncIfConfigured();
+      renderWorkspaceSwitcher();
+      renderAll();
+      showToast('อยู่ในพื้นที่ส่วนตัวของฉันแล้ว (🔒 ไม่สามารถแชร์ให้คนอื่นได้)', 'info');
+    }
+
+    async function switchToSharedProject(projectId) {
+      if (!projectId) return switchToPrivateSpace();
+      activeSpaceType = 'project';
+      activeProjectId = projectId;
+
+      await loadStateFromDB();
+      initCloudSyncIfConfigured();
+      renderWorkspaceSwitcher();
+      renderAll();
+      showToast('เข้าสู่โปรเจกต์ส่วนรวมแล้ว 🌐', 'success');
+    }
+
+    function openProjectMembersModal() {
+      if (activeSpaceType !== 'project' || !activeProjectId) return;
+      document.getElementById('modal-members-project-name').textContent = activeProjectMeta?.name || 'โปรเจกต์ส่วนรวม';
+      document.getElementById('input-add-project-member-email').value = '';
+      renderProjectMembersModalList();
+      openModal('modal-project-members');
+    }
+
+    async function inviteMemberToActiveProject() {
+      if (activeSpaceType !== 'project' || !activeProjectId || !currentUserEmail) return;
+      const friendEmail = document.getElementById('input-add-project-member-email').value.trim().toLowerCase();
+      const myEmail = currentUserEmail.trim().toLowerCase();
+
+      if (!friendEmail || !friendEmail.includes('@')) {
+        return showToast('กรุณากรอกอีเมลเพื่อนให้ถูกต้อง', 'error');
+      }
+      if (friendEmail === myEmail) {
+        return showToast('อีเมลของคุณอยู่ในโปรเจกต์นี้แล้ว', 'info');
+      }
+
+      if (firestoreDb) {
+        try {
+          const inviteId = `${activeProjectId}_to_${friendEmail}`.replace(/[^a-zA-Z0-9_@.-]/g, '_');
+          await firestoreDb.collection('project_invites').doc(inviteId).set({
+            projectId: activeProjectId,
+            projectName: activeProjectMeta?.name || 'โปรเจกต์ส่วนรวม',
+            fromEmail: myEmail,
+            fromName: myEmail.split('@')[0],
+            toEmail: friendEmail,
+            status: 'pending',
+            createdAt: Date.now()
+          });
+
+          await firestoreDb.collection('shared_projects').doc(activeProjectId).update({
+            pendingEmails: firebase.firestore.FieldValue.arrayUnion(friendEmail)
+          });
+
+          await firestoreDb.collection('shared_projects').doc(activeProjectId).collection('messages').add({
+            senderEmail: myEmail,
+            senderName: myEmail.split('@')[0],
+            text: `📩 เชิญ ${friendEmail} เข้าร่วมโปรเจกต์นี้`,
+            createdAt: Date.now()
+          });
+        } catch (err) {
+          console.error('Invite member error:', err);
+          return showToast('ไม่สามารถส่งคำเชิญได้: ' + err.message, 'error');
         }
       }
 
-      document.getElementById('input-invite-friend-email').value = '';
-      renderShareModalLists();
-      renderWorkspaceSwitcher();
-      showToast(`ส่งคำเชิญซิงก์ไปที่ ${friendEmail} แล้ว! รอเพื่อนกดยืนยันที่หน้าเว็บได้เลย 🤝✨`, 'success');
+      document.getElementById('input-add-project-member-email').value = '';
+      showToast(`ส่งคำเชิญถึง ${friendEmail} เข้าโปรเจกต์นี้แล้ว! 💌`, 'success');
     }
 
-    async function respondToInvite(inviteId, decision) {
-      if (!firestoreDb) return showToast('ยังไม่ได้เชื่อมต่อ Cloud Firestore', 'error');
+    async function respondToProjectInvite(inviteId, projectId, decision) {
+      if (!firestoreDb || !currentUserEmail) return;
+      const myEmail = currentUserEmail.trim().toLowerCase();
+
       try {
-        await firestoreDb.collection('workspace_invites').doc(inviteId).update({
+        await firestoreDb.collection('project_invites').doc(inviteId).update({
           status: decision,
           respondedAt: Date.now()
         });
+
         if (decision === 'accepted') {
-          showToast('🎉 ยืนยันเข้าร่วมพื้นที่เพื่อนสำเร็จ! กดสลับเข้าไปดูแผนของเพื่อนได้ที่แถบด้านบนเลย', 'success');
+          await firestoreDb.collection('shared_projects').doc(projectId).update({
+            members: firebase.firestore.FieldValue.arrayUnion(myEmail),
+            pendingEmails: firebase.firestore.FieldValue.arrayRemove(myEmail)
+          });
+
+          await firestoreDb.collection('shared_projects').doc(projectId).collection('messages').add({
+            senderEmail: myEmail,
+            senderName: myEmail.split('@')[0],
+            text: `👋 ${myEmail} กดยืนยันเข้าร่วมโปรเจกต์ส่วนรวมแล้ว!`,
+            createdAt: Date.now()
+          });
+
+          closeModal('modal-inbox-invites');
+          await switchToSharedProject(projectId);
+          showToast('🎉 ยืนยันเข้าร่วมโปรเจกต์ส่วนรวมเรียบร้อย!', 'success');
         } else {
+          await firestoreDb.collection('shared_projects').doc(projectId).update({
+            pendingEmails: firebase.firestore.FieldValue.arrayRemove(myEmail)
+          });
           showToast('ปฏิเสธคำเชิญแล้ว', 'info');
         }
       } catch (err) {
-        console.error('Respond invite error:', err);
-        showToast('ไม่สามารถอัปเดตคำเชิญได้: ' + err.message, 'error');
+        console.error('Respond project invite error:', err);
+        showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
       }
     }
 
-    async function removeFriendShare(shareId, cloudDocId = null) {
-      const registry = getShareRegistry().filter(r => r.id !== shareId);
-      saveShareRegistry(registry);
-      if (firestoreDb && cloudDocId) {
-        try {
-          await firestoreDb.collection('workspace_invites').doc(cloudDocId).delete();
-        } catch (e) {
-          console.warn('Delete cloud invite:', e);
-        }
-      }
-      renderShareModalLists();
-      renderWorkspaceSwitcher();
-      showToast('ยกเลิกสิทธิ์การซิงก์กับอีเมลนี้แล้ว', 'info');
+    function openInboxInvitesModal() {
+      renderInboxInvitesModalList();
+      openModal('modal-inbox-invites');
     }
 
     function renderIncomingInvitesBanner() {
       const banner = document.getElementById('incoming-invites-banner');
       const badgeEl = document.getElementById('invite-badge-count');
-      if (!banner) return;
-
       const pendingList = cloudIncomingInvites.filter(inv => inv.status === 'pending');
 
       if (badgeEl) {
@@ -2018,6 +2159,7 @@
         }
       }
 
+      if (!banner) return;
       if (pendingList.length === 0) {
         banner.classList.add('hidden');
         banner.innerHTML = '';
@@ -2028,22 +2170,22 @@
       banner.innerHTML = `
         <div class="space-y-2">
           ${pendingList.map(inv => `
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 p-2.5 rounded-xl border border-[#F7C6D9]">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white/95 p-2.5 rounded-xl border border-[#F7C6D9]">
               <div class="flex items-center gap-2 text-xs text-[#6B4C5E]">
                 <span class="text-lg animate-bounce">💌</span>
                 <div>
                   <span class="font-cute font-bold text-[#9E476B]">${escapeHtml(inv.fromName || inv.fromEmail)}</span>
-                  <span>(${escapeHtml(inv.fromEmail)}) เชิญคุณเข้าร่วมพื้นที่ทำงาน</span>
-                  <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF0F6] text-[#C94A7C] border border-[#F7C6D9]">
-                    ${inv.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}
+                  <span>ชวนคุณเข้าร่วมโปรเจกต์ส่วนรวม:</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E9F7EF] text-[#2E7D52] border border-[#73C7A1]">
+                    🌐 ${escapeHtml(inv.projectName)}
                   </span>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="respondToInvite('${inv.id}', 'accepted')" class="retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
-                  <span>✅ ยืนยันเข้าร่วมพื้นที่นี้</span>
+                <button onclick="respondToProjectInvite('${inv.id}', '${inv.projectId}', 'accepted')" class="retro-btn bg-[#73C7A1] hover:bg-[#61B891] text-white border-[#4B9B76] px-3 py-1.5 rounded-xl text-xs font-bold">
+                  ✅ ยืนยันเข้าร่วมโปรเจกต์
                 </button>
-                <button onclick="respondToInvite('${inv.id}', 'declined')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+                <button onclick="respondToProjectInvite('${inv.id}', '${inv.projectId}', 'declined')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
                   ปฏิเสธ
                 </button>
               </div>
@@ -2053,198 +2195,182 @@
       `;
     }
 
-    function renderShareModalLists() {
-      const myInvitedEl = document.getElementById('my-invited-friends-list');
-      const sharedWithMeEl = document.getElementById('shared-with-me-list');
-      if (!myInvitedEl || !sharedWithMeEl) return;
+    function renderInboxInvitesModalList() {
+      const container = document.getElementById('modal-inbox-invites-list');
+      if (!container) return;
+      const pendingList = cloudIncomingInvites.filter(inv => inv.status === 'pending');
 
-      // รวมรายชื่อเพื่อนที่เราเชิญ (จาก Cloud + Local)
-      const mergedOutgoing = [];
-      cloudOutgoingInvites.forEach(item => {
-        mergedOutgoing.push({
-          id: item.id,
-          cloudDocId: item.id,
-          guestEmail: item.toEmail,
-          permission: item.permission,
-          status: item.status
-        });
-      });
-      getShareRegistry().filter(r => r.ownerEmail === currentUserEmail).forEach(localItem => {
-        if (!mergedOutgoing.some(m => m.guestEmail === localItem.guestEmail)) {
-          mergedOutgoing.push({
-            id: localItem.id,
-            cloudDocId: null,
-            guestEmail: localItem.guestEmail,
-            permission: localItem.permission,
-            status: localItem.status || 'pending'
-          });
-        }
-      });
-
-      if (mergedOutgoing.length === 0) {
-        myInvitedEl.innerHTML = `<p class="text-[11px] text-[#8A9BB5] italic">ยังไม่ได้เชิญเพื่อนคนไหน พิมพ์อีเมลเพื่อนด้านบนเพื่อแชร์พื้นที่ของคุณได้เลย</p>`;
-      } else {
-        myInvitedEl.innerHTML = mergedOutgoing.map(item => {
-          const statusBadge = item.status === 'accepted'
-            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">✅ เพื่อนยืนยันแล้ว</span>`
-            : item.status === 'declined'
-              ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">❌ ปฏิเสธ</span>`
-              : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold text-[10px]">⏳ รอเพื่อนกดยืนยัน</span>`;
-
-          return `
-            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F6FAFF] border border-[#DCE7F7]">
-              <div class="min-w-0">
-                <div class="font-bold text-xs text-[#3A5A8C] truncate">📧 ${escapeHtml(item.guestEmail)} ${statusBadge}</div>
-                <div class="text-[10px] text-[#6E88AD]">สิทธิ์: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
-              </div>
-              <button onclick="removeFriendShare('${item.id}', '${item.cloudDocId || ''}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-[10px] font-bold shrink-0">
-                ยกเลิกสิทธิ์
-              </button>
-            </div>
-          `;
-        }).join('');
+      if (pendingList.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-[#F6FAFF] border border-[#DCE7F7] text-center text-[#8A9BB5]">ยังไม่มีคำเชิญโปรเจกต์ใหม่ในขณะนี้ 🌸</div>`;
+        return;
       }
 
-      // รายการที่เพื่อนส่งคำเชิญมาหาเรา (ทั้งที่รอกดยืนยัน และที่ยืนยันเข้าร่วมแล้ว)
-      const incomingValid = cloudIncomingInvites.filter(inv => inv.status === 'pending' || inv.status === 'accepted');
-      const localIncoming = getShareRegistry().filter(r => r.guestEmail === currentUserEmail);
-      localIncoming.forEach(loc => {
-        if (!incomingValid.some(c => c.fromEmail === loc.ownerEmail)) {
-          incomingValid.push({
-            id: loc.id,
-            fromEmail: loc.ownerEmail,
-            fromName: loc.ownerEmail.split('@')[0],
-            permission: loc.permission,
-            status: 'accepted'
-          });
-        }
-      });
+      container.innerHTML = pendingList.map(inv => `
+        <div class="p-3 rounded-xl bg-[#FFF0F6] border-2 border-[#F48FB1] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-cute font-bold text-sm text-[#9E476B]">🌐 ${escapeHtml(inv.projectName)}</div>
+            <div class="text-[11px] text-[#6B4C5E]">เชิญโดย: ${escapeHtml(inv.fromEmail)}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="respondToProjectInvite('${inv.id}', '${inv.projectId}', 'accepted')" class="px-3 py-1.5 rounded-xl bg-[#73C7A1] text-white font-bold text-xs">
+              ✅ ยืนยันเข้าร่วม
+            </button>
+            <button onclick="respondToProjectInvite('${inv.id}', '${inv.projectId}', 'declined')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-500 font-bold text-xs">
+              ปฏิเสธ
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
 
-      if (incomingValid.length === 0) {
-        sharedWithMeEl.innerHTML = `<p class="text-[11px] text-[#B86A8B] italic">ยังไม่มีคำเชิญหรือพื้นที่จากเพื่อน (เมื่อเพื่อนใส่อีเมลของคุณ จะขึ้นปุ่มกดยืนยันที่นี่ทันที)</p>`;
-      } else {
-        sharedWithMeEl.innerHTML = incomingValid.map(item => {
-          if (item.status === 'pending') {
-            return `
-              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FFF0F6] border-2 border-[#F48FB1]">
-                <div class="min-w-0">
-                  <div class="font-bold text-xs text-[#9E476B] truncate">💌 คำเชิญใหม่จาก: ${escapeHtml(item.fromName || item.fromEmail)}</div>
-                  <div class="text-[10px] text-[#B86A8B]">สิทธิ์ที่ได้รับ: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button onclick="respondToInvite('${item.id}', 'accepted')" class="px-3 py-1.5 rounded-xl bg-[#73C7A1] hover:bg-[#61B891] text-white font-bold text-[11px]">
-                    ✅ ยืนยันเข้าร่วม
-                  </button>
-                  <button onclick="respondToInvite('${item.id}', 'declined')" class="px-2 py-1.5 rounded-xl bg-white text-slate-500 border border-slate-200 font-bold text-[11px]">
-                    ปฏิเสธ
-                  </button>
-                </div>
-              </div>
-            `;
-          }
+    function renderProjectMembersModalList() {
+      const container = document.getElementById('active-project-members-detail-list');
+      if (!container || !activeProjectMeta) return;
 
-          const isViewing = activeWorkspaceOwnerEmail === item.fromEmail;
-          return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border-2 ${isViewing ? 'border-[#E57FA6]' : 'border-[#FAD8E6]'}">
-              <div class="min-w-0">
-                <div class="font-bold text-xs text-[#9E476B] truncate">👤 พื้นที่ของ: ${escapeHtml(item.fromName || item.fromEmail)} (${escapeHtml(item.fromEmail)})</div>
-                <div class="text-[10px] text-[#B86A8B]">สิทธิ์ของคุณ: ${item.permission === 'edit' ? '✏️ แก้ไขร่วมกันได้' : '👀 ดูอย่างเดียว'}</div>
-              </div>
-              <button onclick="switchWorkspaceTarget('${escapeHtml(item.fromEmail)}'); closeModal('modal-share-friends');" class="px-3 py-1.5 rounded-xl ${isViewing ? 'bg-[#E57FA6] text-white' : 'bg-[#FFE3EE] hover:bg-[#FFD1E3] text-[#9E476B]'} font-bold text-[11px] shrink-0">
-                ${isViewing ? 'กำลังเปิดดูอยู่' : 'กดเข้าพื้นที่เพื่อน →'}
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
+      const members = activeProjectMeta.members || [];
+      const pending = activeProjectMeta.pendingEmails || [];
+
+      let html = members.map(email => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-[#E9F7EF] border border-[#A3D9B8]">
+          <span class="font-bold text-xs text-[#2E7D52]">👤 ${escapeHtml(email)}</span>
+          <span class="px-2 py-0.5 rounded-full bg-white text-[#2E7D52] text-[10px] font-bold">
+            ${email === activeProjectMeta.ownerEmail ? '👑 ผู้สร้างโปรเจกต์' : '✅ สมาชิกในกลุ่ม'}
+          </span>
+        </div>
+      `).join('');
+
+      html += pending.map(email => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-[#FFF7D6] border border-[#E5CE7B]">
+          <span class="font-bold text-xs text-[#6E5D28]">📩 ${escapeHtml(email)}</span>
+          <span class="px-2 py-0.5 rounded-full bg-white text-[#8C6D1F] text-[10px] font-bold">⏳ รอกดยืนยันเข้าร่วม</span>
+        </div>
+      `).join('');
+
+      container.innerHTML = html;
     }
 
     function renderWorkspaceSwitcher() {
       const container = document.getElementById('workspace-switcher-container');
-      const pillsEl = document.getElementById('workspace-switcher-pills');
-      const bannerEl = document.getElementById('viewing-friend-banner');
-      if (!container || !pillsEl) return;
+      const privateBtn = document.getElementById('btn-switch-private');
+      const projectsEl = document.getElementById('shared-projects-pills');
+      const lockBadge = document.getElementById('current-space-lock-badge');
+      const hubSection = document.getElementById('shared-project-hub-section');
 
+      if (!container) return;
       if (!currentUserEmail) {
         container.classList.add('hidden');
+        if (hubSection) hubSection.classList.add('hidden');
         return;
       }
       container.classList.remove('hidden');
 
-      const acceptedFromCloud = cloudIncomingInvites.filter(inv => inv.status === 'accepted');
-      const sharedToMe = [...acceptedFromCloud];
+      const isPrivate = activeSpaceType === 'private';
 
-      getShareRegistry().filter(r => r.guestEmail === currentUserEmail).forEach(loc => {
-        if (!sharedToMe.some(c => c.fromEmail === loc.ownerEmail)) {
-          sharedToMe.push({
-            fromEmail: loc.ownerEmail,
-            fromName: loc.ownerEmail.split('@')[0],
-            permission: loc.permission
-          });
+      if (privateBtn) {
+        privateBtn.className = isPrivate
+          ? 'w-full px-3 py-2 rounded-xl text-xs font-cute font-bold flex items-center justify-between gap-2 transition-all bg-[#A78BFA] text-white border-2 border-[#7C3AED] shadow-2xs'
+          : 'w-full px-3 py-2 rounded-xl text-xs font-cute font-bold flex items-center justify-between gap-2 transition-all bg-white text-[#5B3E9E] border-2 border-[#D4C9FF] hover:bg-[#EDE9FE]';
+      }
+
+      if (lockBadge) {
+        if (isPrivate) {
+          lockBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3EFFF] border-2 border-[#A78BFA] text-xs font-bold text-[#5B3E9E] shadow-2xs';
+          lockBadge.innerHTML = `<span>🔒 พื้นที่ส่วนตัวของฉัน (ไม่สามารถแชร์ให้คนอื่นได้)</span>`;
+        } else {
+          lockBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9F7EF] border-2 border-[#73C7A1] text-xs font-bold text-[#2E7D52] shadow-2xs';
+          lockBadge.innerHTML = `<span>🌐 กำลังเปิดโปรเจกต์ส่วนรวม: ${escapeHtml(activeProjectMeta?.name || '')}</span>`;
         }
-      });
+      }
 
-      const isMyOwnActive = !activeWorkspaceOwnerEmail || activeWorkspaceOwnerEmail === currentUserEmail;
-      let html = `
-        <button onclick="switchWorkspaceTarget(null)" class="px-3 py-1.5 rounded-xl text-xs font-cute font-bold flex items-center gap-1.5 transition-all ${isMyOwnActive ? 'bg-[#8BB8F8] text-white border-2 border-[#5B8FD9] shadow-2xs' : 'bg-[#F2F7FF] text-[#3A5A8C] border border-[#DCE7F7] hover:border-[#8BB8F8]'}">
-          <span>🏠 พื้นที่ของฉัน</span>
-          <span class="text-[10px] opacity-90">(${escapeHtml(currentUserEmail.split('@')[0])})</span>
-        </button>
-      `;
+      if (projectsEl) {
+        if (myJoinedProjects.length === 0) {
+          projectsEl.innerHTML = `<span class="text-[11px] text-[#559676] italic py-1">ยังไม่มีโปรเจกต์ส่วนรวม กดปุ่ม "+ สร้างโปรเจกต์ใหม่" เพื่อเริ่มสร้างกลุ่มได้เลย!</span>`;
+        } else {
+          projectsEl.innerHTML = myJoinedProjects.map(proj => {
+            const isActive = activeSpaceType === 'project' && activeProjectId === proj.id;
+            const memberCount = (proj.members || []).length;
+            return `
+              <button onclick="switchToSharedProject('${proj.id}')" class="px-3 py-1.5 rounded-xl text-xs font-cute font-bold flex items-center gap-1.5 transition-all ${isActive ? 'bg-[#4B9B76] text-white border-2 border-[#2E7D52] shadow-2xs' : 'bg-white text-[#2E7D52] border-2 border-[#A3D9B8] hover:bg-[#E9F7EF]'}">
+                <span>🌐 ${escapeHtml(proj.name)}</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/25 text-white' : 'bg-[#E9F7EF] text-[#2E7D52]'}">👥 ${memberCount}</span>
+              </button>
+            `;
+          }).join('');
+        }
+      }
 
-      sharedToMe.forEach(item => {
-        const isActive = activeWorkspaceOwnerEmail === item.fromEmail;
-        html += `
-          <button onclick="switchWorkspaceTarget('${escapeHtml(item.fromEmail)}')" class="px-3 py-1.5 rounded-xl text-xs font-cute font-bold flex items-center gap-1.5 transition-all ${isActive ? 'bg-[#F9B8D0] text-white border-2 border-[#C94A7C] shadow-2xs' : 'bg-[#FFF0F6] text-[#9E476B] border border-[#FAD8E6] hover:border-[#E57FA6]'}">
-            <span>👥 ของ ${escapeHtml(item.fromName || item.fromEmail.split('@')[0])}</span>
-            <span class="text-[10px] opacity-90">(${item.permission === 'edit' ? 'แก้ไขได้' : 'ดูแผน'})</span>
-          </button>
-        `;
-      });
+      // Show or Hide Central Shared Hub & Group Chat Box
+      if (hubSection) {
+        if (!isPrivate && activeProjectMeta) {
+          hubSection.classList.remove('hidden');
+          document.getElementById('active-project-title').textContent = activeProjectMeta.name;
+          document.getElementById('active-project-owner').textContent = `สร้างโดย: ${activeProjectMeta.ownerEmail}`;
 
-      html += `
-        <button onclick="openShareFriendsModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#E9F7EF] hover:bg-[#D5F0E2] text-[#2E7D52] border border-[#A3D9B8] flex items-center gap-1">
-          <span>+ เชิญเพื่อน</span>
-        </button>
-      `;
-
-      pillsEl.innerHTML = html;
-
-      if (!isMyOwnActive) {
-        const perm = getCurrentWorkspacePermission();
-        bannerEl.classList.remove('hidden');
-        document.getElementById('viewing-friend-email-label').textContent = activeWorkspaceOwnerEmail;
-        document.getElementById('viewing-friend-perm-badge').textContent = perm === 'edit' ? 'สิทธิ์: ✏️ แก้ไขร่วมกันได้' : 'สิทธิ์: 👀 ดูแผนงานอย่างเดียว';
-      } else {
-        bannerEl.classList.add('hidden');
+          const membersBadgesEl = document.getElementById('active-project-members-badges');
+          if (membersBadgesEl) {
+            const members = activeProjectMeta.members || [];
+            const pending = activeProjectMeta.pendingEmails || [];
+            membersBadgesEl.innerHTML = [
+              ...members.map(m => `<span class="px-2.5 py-1 rounded-full bg-[#E9F7EF] border border-[#73C7A1] text-[#2E7D52] text-[11px] font-bold">✅ ${escapeHtml(m)}</span>`),
+              ...pending.map(p => `<span class="px-2.5 py-1 rounded-full bg-[#FFF7D6] border border-[#E5CE7B] text-[#8C6D1F] text-[11px] font-bold">⏳ ${escapeHtml(p)} (รอตอบรับ)</span>`)
+            ].join('');
+          }
+        } else {
+          hubSection.classList.add('hidden');
+        }
       }
     }
 
-    async function switchWorkspaceTarget(ownerEmail) {
-      if (!ownerEmail || ownerEmail === currentUserEmail) {
-        activeWorkspaceOwnerEmail = null;
-      } else {
-        const cloudAllowed = cloudIncomingInvites.find(
-          r => r.fromEmail === ownerEmail && r.toEmail === currentUserEmail && r.status === 'accepted'
-        );
-        const localAllowed = getShareRegistry().find(
-          r => r.ownerEmail === ownerEmail && r.guestEmail === currentUserEmail
-        );
-        if (!cloudAllowed && !localAllowed) {
-          return showToast('กรุณากดยืนยันคำเชิญของอีเมลนี้ก่อนเข้าใช้งาน', 'error');
-        }
-        activeWorkspaceOwnerEmail = ownerEmail;
+    function renderProjectChatMessages() {
+      const box = document.getElementById('project-chat-messages');
+      if (!box) return;
+
+      if (activeProjectChatMessages.length === 0) {
+        box.innerHTML = `<div class="h-full flex items-center justify-center text-[11px] text-[#8A9BB5] italic">ยังไม่มีข้อความพูดคุย พิมพ์ทักทายเพื่อนในโปรเจกต์ได้เลย 💬</div>`;
+        return;
       }
 
-      await loadStateFromDB();
-      initCloudSyncIfConfigured();
-      renderWorkspaceSwitcher();
-      renderAll();
+      const myEmail = (currentUserEmail || '').toLowerCase();
+      box.innerHTML = activeProjectChatMessages.map(msg => {
+        const isMe = (msg.senderEmail || '').toLowerCase() === myEmail;
+        const timeStr = msg.createdAt ? getThailandTimeShort(new Date(msg.createdAt)) : '';
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="text-[10px] font-bold text-[#6E88AD] mb-0.5 px-1">
+              ${isMe ? 'ฉัน' : escapeHtml(msg.senderName || msg.senderEmail)} • ${timeStr}
+            </div>
+            <div class="max-w-[85%] px-3 py-1.5 rounded-2xl text-xs leading-relaxed shadow-2xs ${isMe ? 'bg-[#8BB8F8] text-white rounded-br-xs' : 'bg-white border border-[#DCE7F7] text-[#465369] rounded-bl-xs'}">
+              ${escapeHtml(msg.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
 
-      if (activeWorkspaceOwnerEmail) {
-        showToast(`สลับมาดูพื้นที่จัดการของ ${activeWorkspaceOwnerEmail} แล้ว 👥`, 'success');
-      } else {
-        showToast('กลับมาที่พื้นที่จัดการของฉันแล้ว 🏠', 'info');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendProjectChatMessage(event) {
+      event.preventDefault();
+      if (activeSpaceType !== 'project' || !activeProjectId || !currentUserEmail) return;
+      const input = document.getElementById('input-project-chat');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      const myEmail = currentUserEmail.trim().toLowerCase();
+
+      if (firestoreDb) {
+        try {
+          await firestoreDb.collection('shared_projects').doc(activeProjectId).collection('messages').add({
+            senderEmail: myEmail,
+            senderName: myEmail.split('@')[0],
+            text,
+            createdAt: Date.now()
+          });
+        } catch (err) {
+          console.error('Send chat error:', err);
+          showToast('ส่งข้อความไม่สำเร็จ: ' + err.message, 'error');
+        }
       }
     }
 
@@ -2256,17 +2382,16 @@
           return saved;
         }
       } catch (_) {}
-      // คืนค่าโปรเจกต์เริ่มต้น notebook-65c7c อัตโนมัติเพื่อให้ซิงก์ได้ทันทีโดยไม่ต้องตั้งค่าใหม่
       return {
         roomId: '',
         firebaseConfig: DEFAULT_FIREBASE_CONFIG
       };
     }
 
-    function listenForCloudInvites() {
+    function listenForUserProjectsAndInvites() {
       if (!firestoreDb || !currentUserEmail) {
+        myJoinedProjects = [];
         cloudIncomingInvites = [];
-        cloudOutgoingInvites = [];
         renderIncomingInvitesBanner();
         renderWorkspaceSwitcher();
         return;
@@ -2274,8 +2399,30 @@
 
       const myEmail = currentUserEmail.trim().toLowerCase();
 
+      // 1. ดักฟังโปรเจกต์ส่วนรวมทั้งหมดที่เราเป็นสมาชิก (members array-contains myEmail)
+      if (myProjectsUnsubscribe) myProjectsUnsubscribe();
+      myProjectsUnsubscribe = firestoreDb.collection('shared_projects')
+        .where('members', 'array-contains', myEmail)
+        .onSnapshot((snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          myJoinedProjects = list;
+
+          if (activeSpaceType === 'project' && activeProjectId) {
+            activeProjectMeta = list.find(p => p.id === activeProjectId) || activeProjectMeta;
+          }
+          renderWorkspaceSwitcher();
+          renderProjectMembersModalList();
+        }, (err) => {
+          console.error('Listen joined projects error:', err);
+        });
+
+      // 2. ดักฟังคำเชิญเข้าร่วมโปรเจกต์ที่ส่งมาหาเรา
       if (invitesUnsubscribe) invitesUnsubscribe();
-      invitesUnsubscribe = firestoreDb.collection('workspace_invites')
+      invitesUnsubscribe = firestoreDb.collection('project_invites')
         .where('toEmail', '==', myEmail)
         .onSnapshot((snapshot) => {
           const list = [];
@@ -2284,24 +2431,9 @@
           });
           cloudIncomingInvites = list;
           renderIncomingInvitesBanner();
-          renderWorkspaceSwitcher();
-          renderShareModalLists();
+          renderInboxInvitesModalList();
         }, (err) => {
-          console.error('Listen incoming invites error:', err);
-        });
-
-      if (outgoingInvitesUnsubscribe) outgoingInvitesUnsubscribe();
-      outgoingInvitesUnsubscribe = firestoreDb.collection('workspace_invites')
-        .where('fromEmail', '==', myEmail)
-        .onSnapshot((snapshot) => {
-          const list = [];
-          snapshot.forEach(doc => {
-            list.push({ id: doc.id, ...doc.data() });
-          });
-          cloudOutgoingInvites = list;
-          renderShareModalLists();
-        }, (err) => {
-          console.error('Listen outgoing invites error:', err);
+          console.error('Listen project invites error:', err);
         });
     }
 
@@ -2321,56 +2453,96 @@
             firebase.initializeApp(cfg.firebaseConfig);
           }
           firestoreDb = firebase.firestore();
-          listenForCloudInvites();
+          listenForUserProjectsAndInvites();
 
-          const targetEmail = getEffectiveTargetEmail();
-          const activeRoom = (targetEmail || cfg.roomId || 'default-shared-room').trim().toLowerCase();
+          if (cloudUnsubscribe) {
+            cloudUnsubscribe();
+            cloudUnsubscribe = null;
+          }
+          if (chatUnsubscribe) {
+            chatUnsubscribe();
+            chatUnsubscribe = null;
+          }
 
-          if (cloudUnsubscribe) cloudUnsubscribe();
-          cloudUnsubscribe = firestoreDb.collection('haruMemoWorkspaces').doc(activeRoom)
-            .onSnapshot((docSnap) => {
-              if (docSnap.exists) {
-                const remoteData = docSnap.data();
-                if (remoteData && remoteData.payload) {
-                  isApplyingCloudSnapshot = true;
-                  state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(remoteData.payload) };
-                  renderAll();
-                  isApplyingCloudSnapshot = false;
+          if (activeSpaceType === 'project' && activeProjectId) {
+            // ซิงก์โปรเจกต์ส่วนรวม (shared_projects/{projectId})
+            cloudUnsubscribe = firestoreDb.collection('shared_projects').doc(activeProjectId)
+              .onSnapshot((docSnap) => {
+                if (docSnap.exists) {
+                  const data = docSnap.data();
+                  activeProjectMeta = { id: docSnap.id, ...data };
+                  if (data && data.payload) {
+                    isApplyingCloudSnapshot = true;
+                    state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(data.payload) };
+                    renderAll();
+                    renderWorkspaceSwitcher();
+                    isApplyingCloudSnapshot = false;
+                  }
                 }
-              } else {
-                pushStateToCloud(activeRoom);
-              }
-            });
+              });
 
-          if (badgeLabel) badgeLabel.textContent = `Cloud Sync (${activeRoom})`;
-          if (badgeDot) badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping';
+            // ซิงก์ข้อความแชทในโปรเจกต์ส่วนรวมนี้
+            chatUnsubscribe = firestoreDb.collection('shared_projects').doc(activeProjectId)
+              .collection('messages')
+              .orderBy('createdAt', 'asc')
+              .onSnapshot((snap) => {
+                const msgs = [];
+                snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+                activeProjectChatMessages = msgs;
+                renderProjectChatMessages();
+              });
+
+            if (badgeLabel) badgeLabel.textContent = `🌐 โปรเจกต์ส่วนรวม (Live Sync)`;
+            if (badgeDot) badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping';
+          } else if (currentUserEmail) {
+            // ซิงก์พื้นที่ส่วนตัวของฉัน (private_workspaces/{email}) - ห้ามแชร์
+            const myEmail = currentUserEmail.trim().toLowerCase();
+            cloudUnsubscribe = firestoreDb.collection('private_workspaces').doc(myEmail)
+              .onSnapshot((docSnap) => {
+                if (docSnap.exists) {
+                  const data = docSnap.data();
+                  if (data && data.payload) {
+                    isApplyingCloudSnapshot = true;
+                    state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(data.payload) };
+                    renderAll();
+                    isApplyingCloudSnapshot = false;
+                  }
+                } else {
+                  pushStateToCloud();
+                }
+              });
+
+            if (badgeLabel) badgeLabel.textContent = `🔒 พื้นที่ส่วนตัว (${myEmail})`;
+            if (badgeDot) badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse';
+          } else {
+            if (badgeLabel) badgeLabel.textContent = 'โหมดผู้เยี่ยมชม (Local)';
+            if (badgeDot) badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          }
         } catch (err) {
           console.error('Firebase Init Error:', err);
           if (badgeLabel) badgeLabel.textContent = 'Cloud Config ผิดพลาด (ใช้ Local)';
         }
-      } else {
-        firestoreDb = null;
-        if (cloudUnsubscribe) {
-          cloudUnsubscribe();
-          cloudUnsubscribe = null;
-        }
-        if (badgeLabel) badgeLabel.textContent = 'IndexedDB พร้อมใช้งาน';
-        if (badgeDot) badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
       }
     }
 
-    function pushStateToCloud(roomOverride = null) {
+    function pushStateToCloud() {
       if (!firestoreDb || isApplyingCloudSnapshot) return;
-      const cfg = getCloudSettings();
-      if (!cfg) return;
-      const targetEmail = getEffectiveTargetEmail();
-      const activeRoom = (roomOverride || targetEmail || cfg.roomId || 'default-shared-room').trim().toLowerCase();
       try {
-        firestoreDb.collection('haruMemoWorkspaces').doc(activeRoom).set({
-          payload: JSON.stringify(state),
-          updatedBy: currentUserEmail || 'guest',
-          updatedAt: new Date().toISOString()
-        });
+        if (activeSpaceType === 'project' && activeProjectId) {
+          firestoreDb.collection('shared_projects').doc(activeProjectId).update({
+            payload: JSON.stringify(state),
+            updatedBy: currentUserEmail || 'guest',
+            updatedAt: new Date().toISOString()
+          });
+        } else if (currentUserEmail) {
+          const myEmail = currentUserEmail.trim().toLowerCase();
+          firestoreDb.collection('private_workspaces').doc(myEmail).set({
+            ownerEmail: myEmail,
+            isPrivate: true,
+            payload: JSON.stringify(state),
+            updatedAt: new Date().toISOString()
+          });
+        }
       } catch (e) {
         console.error('Cloud push error:', e);
       }
@@ -2409,8 +2581,19 @@
 
     // ==================== INDEXEDDB & EMAIL ACCOUNT SCOPED PERSISTENCE ====================
     function getStorageKeyForAccount(email) {
+      if (activeSpaceType === 'project' && activeProjectId) {
+        return 'appState_project_' + activeProjectId;
+      }
       if (!email) return 'appState_guest';
-      return 'appState_user_' + email.trim().toLowerCase();
+      return 'appState_private_' + email.trim().toLowerCase();
+    }
+
+    function getFallbackLsKeyForAccount(email) {
+      if (activeSpaceType === 'project' && activeProjectId) {
+        return FALLBACK_LS_KEY + '_project_' + activeProjectId;
+      }
+      if (!email) return FALLBACK_LS_KEY;
+      return FALLBACK_LS_KEY + '_private_' + email.trim().toLowerCase();
     }
 
     function getFallbackLsKeyForAccount(email) {
@@ -2465,9 +2648,8 @@
 
     async function loadStateFromDB() {
       currentUserEmail = localStorage.getItem(AUTH_SESSION_KEY) || null;
-      const targetEmail = getEffectiveTargetEmail();
-      const dbKey = getStorageKeyForAccount(targetEmail);
-      const lsKey = getFallbackLsKeyForAccount(targetEmail);
+      const dbKey = getStorageKeyForAccount(currentUserEmail);
+      const lsKey = getFallbackLsKeyForAccount(currentUserEmail);
 
       try {
         if (!dbInstance) dbInstance = await openIndexedDB();
@@ -2479,33 +2661,17 @@
             if (req.result) {
               state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...req.result };
             } else {
-              const legacyReq = !targetEmail ? store.get('appState') : null;
-              if (legacyReq) {
-                legacyReq.onsuccess = () => {
-                  if (legacyReq.result) {
-                    state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...legacyReq.result };
-                  } else {
-                    state = createFreshStateForEmail(targetEmail);
-                  }
-                  resolve();
-                };
-                legacyReq.onerror = () => {
-                  state = createFreshStateForEmail(targetEmail);
-                  resolve();
-                };
-                return;
-              }
               const fallback = localStorage.getItem(lsKey);
               if (fallback) {
                 state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(fallback) };
               } else {
-                state = createFreshStateForEmail(targetEmail);
+                state = createFreshStateForEmail(activeSpaceType === 'private' ? currentUserEmail : null);
               }
             }
             resolve();
           };
           req.onerror = () => {
-            state = createFreshStateForEmail(targetEmail);
+            state = createFreshStateForEmail(activeSpaceType === 'private' ? currentUserEmail : null);
             resolve();
           };
         });
@@ -2514,7 +2680,7 @@
         if (fallback) {
           state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(fallback) };
         } else {
-          state = createFreshStateForEmail(targetEmail);
+          state = createFreshStateForEmail(activeSpaceType === 'private' ? currentUserEmail : null);
         }
       }
     }
@@ -2523,23 +2689,16 @@
       const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
       if (email) {
         const shortUser = customName || email.split('@')[0];
-        fresh.profile.name = `สมุดบันทึกของ ${shortUser}`;
-        fresh.profile.handle = `${email} • พื้นที่จัดเก็บส่วนตัว`;
+        fresh.profile.name = `🔒 พื้นที่ส่วนตัวของ ${shortUser}`;
+        fresh.profile.handle = `${email} • พื้นที่ส่วนตัว 100% (ไม่สามารถแชร์ได้)`;
       }
       return fresh;
     }
 
     function saveState() {
       updateStats();
-      const perm = getCurrentWorkspacePermission();
-      if (perm === 'view') {
-        showToast('คุณอยู่ในโหมด "ดูอย่างเดียว" ของเพื่อน (ไม่บันทึกทับต้นฉบับ)', 'info');
-        return;
-      }
-
-      const targetEmail = getEffectiveTargetEmail();
-      const dbKey = getStorageKeyForAccount(targetEmail);
-      const lsKey = getFallbackLsKeyForAccount(targetEmail);
+      const dbKey = getStorageKeyForAccount(currentUserEmail);
+      const lsKey = getFallbackLsKeyForAccount(currentUserEmail);
       try {
         if (dbInstance) {
           const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
@@ -2563,11 +2722,15 @@
       if (currentUserEmail) {
         if (toolbarLabel) toolbarLabel.textContent = currentUserEmail;
         if (profileEmailText) profileEmailText.textContent = `บัญชีของฉัน: ${currentUserEmail}`;
-        if (statusMsg) statusMsg.textContent = `บัญชี: ${currentUserEmail} • รองรับแชร์และสลับพื้นที่กับอีเมลเพื่อนได้ทันที`;
+        if (statusMsg) {
+          statusMsg.textContent = activeSpaceType === 'private'
+            ? `🔒 พื้นที่ส่วนตัวของ ${currentUserEmail} (แยกขาดจากส่วนรวม 100%)`
+            : `🌐 โปรเจกต์ส่วนรวม: ${activeProjectMeta?.name || ''} • ซิงก์สดกับสมาชิกในกลุ่ม`;
+        }
       } else {
         if (toolbarLabel) toolbarLabel.textContent = 'เข้าสู่ระบบด้วยเมล';
         if (profileEmailText) profileEmailText.textContent = 'โหมดผู้เยี่ยมชม (Guest) • คลิกเพื่อเข้าสู่ระบบด้วยเมล';
-        if (statusMsg) statusMsg.textContent = 'พร้อมใช้งานจริง 100% • โหมดผู้เยี่ยมชม (เข้าสู่ระบบด้วยเมลเพื่อแชร์กับเพื่อนได้)';
+        if (statusMsg) statusMsg.textContent = 'พร้อมใช้งานจริง 100% • เข้าสู่ระบบด้วยอีเมลเพื่อสร้างพื้นที่ส่วนตัวและโปรเจกต์ส่วนรวม';
       }
       renderWorkspaceSwitcher();
     }
@@ -2957,15 +3120,21 @@
 
     // ==================== PROFILE & STICKY NOTES ====================
     function renderProfile() {
-      document.getElementById('profile-display-name').textContent = state.profile.name;
-      document.getElementById('profile-display-handle').textContent = state.profile.handle;
-      document.getElementById('profile-display-bio').innerHTML = escapeHtml(state.profile.bio).replace(/\n/g, '<br/>');
-
+      const nameEl = document.getElementById('profile-display-name');
+      const handleEl = document.getElementById('profile-display-handle');
+      const bioEl = document.getElementById('profile-display-bio');
       const avatarContainer = document.getElementById('profile-avatar-container');
-      if (state.profile.avatarUrl) {
-        avatarContainer.innerHTML = `<img src="${state.profile.avatarUrl}" alt="Profile Avatar" class="w-full h-full object-cover" />`;
-      } else {
-        avatarContainer.innerHTML = DEFAULT_BUNNY_SVG;
+
+      if (nameEl) nameEl.textContent = state.profile.name;
+      if (handleEl) handleEl.textContent = state.profile.handle;
+      if (bioEl) bioEl.innerHTML = escapeHtml(state.profile.bio || '').replace(/\n/g, '<br/>');
+
+      if (avatarContainer) {
+        if (state.profile.avatarUrl) {
+          avatarContainer.innerHTML = `<img src="${state.profile.avatarUrl}" alt="Profile Avatar" class="w-full h-full object-cover" />`;
+        } else {
+          avatarContainer.innerHTML = DEFAULT_BUNNY_SVG;
+        }
       }
     }
 
@@ -4504,6 +4673,7 @@
     }
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const toast = document.createElement('div');
       const styles = {
         success: 'bg-[#FFFDF8] text-[#3A5A8C] border-2 border-[#6E94C7] shadow-md',
