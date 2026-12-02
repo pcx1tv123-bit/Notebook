@@ -1,0 +1,259 @@
+/* พื้นหลังท้องฟ้าพาสเทลและลายตารางสมุดจดบันทึก */
+    body {
+      background-color: #EEF5FF;
+      background-image: 
+        radial-gradient(circle at 12% 18%, rgba(255, 253, 247, 0.95) 0%, transparent 45%),
+        radial-gradient(circle at 88% 22%, rgba(249, 184, 208, 0.28) 0%, transparent 42%),
+        linear-gradient(to right, rgba(139, 184, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 184, 248, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      color: #465369;
+    }
+
+    /* กรอบหน้าต่าง Retro OS */
+    .retro-window {
+      background: #FFFDF8;
+      border: 2.5px solid #6E94C7;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(110, 148, 199, 0.18), 4px 4px 0px rgba(139, 184, 248, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .retro-titlebar {
+      background: linear-gradient(90deg, #9EC5FE 0%, #BBD7FF 55%, #FFD6E6 100%);
+      border-bottom: 2px solid #6E94C7;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+    }
+
+    .retro-btn {
+      background: #FFFDF8;
+      border: 2px solid #6E94C7;
+      box-shadow: 2px 2px 0px #8BB8F8;
+      transition: all 0.15s ease;
+    }
+    .retro-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px #6E94C7;
+    }
+    .retro-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0px 0px 0px #6E94C7;
+    }
+
+    /* การ์ดแนวนอนสไตล์ Lit.Link */
+    .litlink-card {
+      background: #FFFFFF;
+      border: 2px solid #DCE7F7;
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(122, 156, 198, 0.12);
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+    .litlink-card:hover {
+      transform: translateY(-2px);
+      border-color: #8BB8F8;
+      box-shadow: 0 8px 20px rgba(122, 156, 198, 0.22);
+    }
+
+    /* โพสต์อิทแปะมุมจอ (รองรับการลากจัดวางอิสระ) */
+    .sticky-note {
+      border-width: 1.5px;
+      border-style: solid;
+      box-shadow: 3px 5px 12px rgba(110, 148, 199, 0.22);
+      position: fixed;
+      z-index: 35;
+      touch-action: none;
+      user-select: none;
+      transition: box-shadow 0.18s ease, transform 0.15s ease;
+    }
+    .sticky-note:hover {
+      box-shadow: 5px 8px 18px rgba(110, 148, 199, 0.32);
+      z-index: 38;
+    }
+    .sticky-note.dragging {
+      cursor: grabbing !important;
+      opacity: 0.94;
+      transform: scale(1.04) rotate(0deg) !important;
+      z-index: 45 !important;
+      box-shadow: 0 14px 28px rgba(70, 83, 105, 0.28);
+    }
+    .sticky-note::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 48px;
+      height: 14px;
+      background: rgba(188, 234, 213, 0.88);
+      border: 1px solid rgba(130, 185, 160, 0.55);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .cal-day {
+      transition: all 0.16s ease;
+    }
+    .cal-day:hover {
+      transform: scale(1.04);
+    }
+
+    .dropzone-active {
+      border-color: #5B8FD9 !important;
+      background-color: #EBF4FF !important;
+      transform: scale(1.01);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F8FF;
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B8D2F8;
+      border-radius: 99px;
+      border: 1.5px solid #F4F8FF;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8BB8F8;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+/* =========================================================
+   RESPONSIVE LAYOUT: Desktop / Laptop / Tablet / Mobile
+   เพิ่มเฉพาะการจัดวาง ไม่เปลี่ยนระบบข้อมูลหรือการทำงานเดิม
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 320px; overflow-x: hidden; padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+img, video, canvas, svg { max-width: 100%; }
+button, input, select, textarea { max-width: 100%; }
+button, [role="button"], label { -webkit-tap-highlight-color: transparent; }
+input, textarea, select { min-width: 0; }
+
+/* จอขนาดกลาง: laptop และ tablet แนวนอน */
+@media (max-width: 1279px) {
+  #desktop-wrapper { max-width: 100%; }
+  #main-os-window { min-width: 0; }
+  #shared-project-hub-section { margin-left: 1rem; margin-right: 1rem; }
+}
+
+/* Tablet และมือถือแนวนอน */
+@media (max-width: 1023px) {
+  #desktop-wrapper { padding-left: .75rem; padding-right: .75rem; padding-top: .75rem; }
+  #main-os-window { width: 100%; }
+  #zones-container { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+  #zone-left-column, #zone-right-column { grid-column: 1 / -1; min-width: 0; }
+  #shared-project-hub-section { margin-left: .75rem; margin-right: .75rem; padding: .85rem; }
+  #shared-project-hub-section > div { grid-template-columns: minmax(0, 1fr); }
+  #shared-project-hub-section > div > div { grid-column: 1 / -1; min-width: 0; }
+  #project-chat-messages { min-height: 9rem; max-height: 35vh; }
+  .retro-window { min-width: 0; }
+}
+
+/* Tablet แนวตั้ง และมือถือจอใหญ่ */
+@media (max-width: 767px) {
+  body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  #desktop-wrapper { padding: .5rem .5rem 1rem; }
+  #main-os-window { border-width: 2px; border-radius: 14px; }
+  #main-os-window > .retro-titlebar { gap: .5rem; flex-wrap: wrap; }
+  #zones-container { padding: .75rem; gap: .9rem; }
+  #shared-project-hub-section { margin: .65rem .5rem 0; padding: .65rem; border-radius: 14px; }
+  #shared-project-hub-section > div { gap: .65rem; }
+  #shared-project-hub-section > div > div { padding: .75rem; }
+  #shared-project-hub-section > div > div:first-child > div:first-child { flex-wrap: wrap; }
+  #active-project-title { overflow-wrap: anywhere; }
+  #active-project-members-badges { max-height: 10rem; }
+  #project-chat-messages { height: clamp(150px, 30vh, 260px); max-height: 38vh; }
+  #shared-project-hub-section form { align-items: stretch; }
+  #shared-project-hub-section form input { width: 100%; font-size: 16px; }
+  #shared-project-hub-section form button { min-width: 4rem; }
+
+  /* แถบเครื่องมือด้านล่างเลื่อนแนวนอนได้บนจอแคบ */
+  body > footer { height: 3.25rem; padding-left: .4rem; padding-right: .4rem; padding-bottom: env(safe-area-inset-bottom); }
+  body > footer > div:first-child { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; white-space: nowrap; }
+  body > footer > div:first-child::-webkit-scrollbar { display: none; }
+  body > footer > div:first-child button { flex: 0 0 auto; }
+  body > footer > div:last-child { flex: 0 0 auto; margin-left: .35rem; }
+  #taskbar-time { font-size: 10px; }
+  #taskbar-date { display: none; }
+  #start-menu-popup { bottom: calc(3.6rem + env(safe-area-inset-bottom)); left: .4rem; width: min(17rem, calc(100vw - .8rem)); max-height: min(70vh, 34rem); overflow-y: auto; }
+  #toast-container { left: .5rem; right: .5rem; top: .5rem; align-items: stretch; }
+  #toast-container > * { max-width: 100%; overflow-wrap: anywhere; }
+
+  /* Dialog ทุกชนิดต้องไม่ล้นจอ */
+  [id^="modal-"] { padding: .5rem; padding-top: max(.5rem, env(safe-area-inset-top)); padding-bottom: max(.5rem, env(safe-area-inset-bottom)); align-items: center; overflow-y: auto; }
+  [id^="modal-"] > .retro-window { width: 100%; max-width: 100%; max-height: calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 14px; }
+  [id^="modal-"] .p-5 { padding: .85rem; }
+  [id^="modal-"] input, [id^="modal-"] textarea, [id^="modal-"] select { font-size: 16px; }
+  #login-screen-overlay { padding: .75rem; padding-top: max(.75rem, env(safe-area-inset-top)); padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+  #login-screen-overlay > .retro-window { max-width: 28rem; }
+}
+
+/* มือถือแนวตั้ง */
+@media (max-width: 480px) {
+  .retro-window { border-radius: 13px; }
+  .retro-titlebar { padding-left: .65rem !important; padding-right: .65rem !important; }
+  #desktop-wrapper { padding-left: .35rem; padding-right: .35rem; }
+  #zones-container { padding: .55rem; }
+  #shared-project-hub-section { margin-left: .35rem; margin-right: .35rem; padding: .5rem; }
+  #shared-project-hub-section > div > div { padding: .6rem; }
+  #active-project-title { font-size: 1rem; line-height: 1.35; }
+  #active-project-owner { overflow-wrap: anywhere; }
+  #shared-project-hub-section > div > div:first-child > div:first-child > div:first-child { min-width: 0; flex: 1 1 100%; }
+  #shared-project-hub-section > div > div:first-child > div:first-child > button { flex: 1 1 auto; justify-content: center; }
+  #project-chat-messages { height: 34vh; min-height: 130px; padding: .5rem; }
+  #shared-project-hub-section form { gap: .4rem; }
+  #shared-project-hub-section form button { padding-left: .65rem; padding-right: .65rem; }
+  body > footer { gap: .25rem; }
+  body > footer > div:first-child { gap: .3rem; }
+  body > footer > div:first-child button { padding-left: .55rem; padding-right: .55rem; }
+  body > footer > div:first-child button:first-child { padding-left: .65rem; padding-right: .65rem; }
+  body > footer > div:last-child { gap: .25rem; }
+  body > footer > div:last-child > div:last-child { padding-left: .35rem; padding-right: .35rem; }
+  #taskbar-time { font-size: 9px; }
+  #login-screen-overlay .p-5 { padding: 1rem; }
+  #login-screen-overlay h1 { font-size: 1.15rem; }
+  [id^="modal-"] { padding-left: .35rem; padding-right: .35rem; }
+  [id^="modal-"] > .retro-window { max-height: calc(100dvh - .7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  [id^="modal-"] .flex.justify-end { flex-wrap: wrap; }
+  [id^="modal-"] .flex.justify-end > button { flex: 1 1 auto; }
+}
+
+/* โทรศัพท์จอเล็กมาก */
+@media (max-width: 360px) {
+  #taskbar-time { display: none; }
+  body > footer > div:last-child { display: none; }
+  #project-chat-messages { min-height: 115px; }
+  #shared-project-hub-section form button span { font-size: 0; }
+  #shared-project-hub-section form button i { width: 1rem; height: 1rem; }
+}
+
+/* รองรับจอสัมผัสและลด motion ตามการตั้งค่าระบบ */
+@media (hover: none) and (pointer: coarse) {
+  .retro-btn, button { touch-action: manipulation; }
+  button, input[type="checkbox"], input[type="radio"], select { min-height: 40px; }
+  .retro-btn:hover, .litlink-card:hover, .cal-day:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* จอมือถือแนวนอนที่มีความสูงจำกัด */
+@media (max-height: 500px) and (max-width: 900px) {
+  #login-screen-overlay { align-items: flex-start; }
+  #login-screen-overlay > .retro-window { margin-top: .25rem; margin-bottom: .25rem; }
+  [id^="modal-"] { align-items: flex-start; }
+  [id^="modal-"] > .retro-window { max-height: calc(100dvh - .75rem); }
+}

@@ -210,7 +210,7 @@
           <div class="flex items-center gap-2 text-xs flex-wrap">
             <!-- ปุ่มนี้จะแสดงหลังเข้าสู่ระบบด้วยอีเมลผู้ดูแลที่กำหนดเท่านั้น -->
             <button onclick="openCloudSettingsIfAuthorized()" id="toolbar-cloud-btn" class="hidden retro-btn bg-[#E0F2FE] border-[#0284C7] px-2.5 py-1 rounded-lg font-bold text-[#0369A1] flex items-center gap-1 hover:bg-[#BAE6FD]">
-              <span>🛡️ หน้า Admin</span>
+              <span>☁️ ตั้งค่า Cloud</span>
             </button>
             <button onclick="openCreateProjectModal()" class="retro-btn bg-[#E9F7EF] border-[#4B9B76] px-2.5 py-1 rounded-lg font-bold text-[#2E7D52] flex items-center gap-1 hover:bg-[#D5F0E2]">
               <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-[#2E7D52]"></i>
@@ -810,10 +810,13 @@
       <span>เมนูทางลัด</span>
     </div>
     <div class="space-y-1 text-xs font-bold text-[#465369]">
-      <!-- แสดงปุ่ม Admin Center เฉพาะบัญชีผู้ดูแลที่เข้าสู่ระบบแล้ว -->
+      <!-- แสดงปุ่มตั้งค่า Cloud เฉพาะอีเมล pcx1tv123@gmail.com เท่านั้น -->
+      <button id="startmenu-audit-btn" onclick="openSettingsDashboard(); toggleStartMenu();" class="hidden w-full px-3 py-2 rounded-xl bg-[#F3EFFF] hover:bg-[#E9E2FF] flex items-center gap-2.5 text-left text-[#5B3E9E]">
+        <i data-lucide="shield-check" class="w-4 h-4"></i><span>ตั้งค่าและประวัติการใช้งาน</span>
+      </button>
       <button id="startmenu-cloud-btn" onclick="openCloudSettingsIfAuthorized(); toggleStartMenu();" class="hidden w-full px-3 py-2 rounded-xl bg-[#E0F2FE] hover:bg-[#BAE6FD] flex items-center gap-2.5 text-left text-[#0369A1]">
         <i data-lucide="cloud-cog" class="w-4 h-4 text-[#0284C7]"></i>
-        <span>เปิดหน้า Admin Center</span>
+        <span>ตั้งค่า Cloud (Admin)</span>
       </button>
       <button onclick="switchToPrivateSpace(); toggleStartMenu();" class="w-full px-3 py-2 rounded-xl bg-[#F3EFFF] hover:bg-[#E9E2FF] flex items-center gap-2.5 text-left text-[#5B3E9E]">
         <i data-lucide="lock" class="w-4 h-4 text-[#7C3AED]"></i>
@@ -854,6 +857,33 @@
       </button>
     </div>
   </div>
+
+  <!-- Settings & Audit Dashboard -->
+  <section id="settings-dashboard" class="fixed inset-0 z-[70] hidden overflow-y-auto bg-slate-900/50 backdrop-blur-sm p-3 sm:p-6">
+    <div class="max-w-6xl mx-auto my-2 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <header class="bg-gradient-to-r from-[#35527A] to-[#7C68B8] text-white p-5 flex items-center justify-between gap-3">
+        <div><div class="text-xs opacity-80">HARU MEMO • ADMIN CONSOLE</div><h2 class="text-xl sm:text-2xl font-bold">ตั้งค่าและตรวจสอบกิจกรรม</h2><p class="text-xs opacity-80 mt-1" id="audit-admin-email"></p></div>
+        <button onclick="closeSettingsDashboard()" class="rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2">ปิด ✕</button>
+      </header>
+      <div class="p-4 sm:p-6 space-y-5 text-sm text-slate-700">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="audit-stat-cards">
+          <div class="rounded-2xl bg-slate-50 p-4"><div class="text-xs text-slate-500">กำลังโหลด...</div><b>—</b></div>
+        </div>
+        <div class="flex flex-wrap gap-2 border-b pb-3">
+          <button class="audit-tab px-4 py-2 rounded-xl bg-indigo-600 text-white" onclick="switchAuditTab('logs',this)">ประวัติกิจกรรม</button>
+          <button class="audit-tab px-4 py-2 rounded-xl bg-slate-100" onclick="switchAuditTab('access',this)">อีเมลที่อนุญาต</button>
+          <button class="audit-tab px-4 py-2 rounded-xl bg-slate-100" onclick="switchAuditTab('settings',this)">การตั้งค่า</button>
+        </div>
+        <div id="audit-tab-logs" class="space-y-3">
+          <div class="flex flex-wrap gap-2 items-center justify-between"><div><h3 class="font-bold text-base">ประวัติการใช้งาน</h3><p class="text-xs text-slate-500">แสดงเวลาไทย พร้อมระยะเวลาเป็นวินาที</p></div><button onclick="loadAuditDashboard()" class="px-3 py-2 rounded-xl bg-slate-100">รีเฟรช</button></div>
+          <div class="flex flex-wrap gap-2"><input id="audit-filter-email" placeholder="ค้นหาอีเมล" class="border rounded-xl px-3 py-2 text-sm"/><select id="audit-filter-type" class="border rounded-xl px-3 py-2 text-sm"><option value="">ทุกกิจกรรม</option><option value="login_success">เข้าสู่ระบบสำเร็จ</option><option value="login_failed">เข้าสู่ระบบไม่สำเร็จ</option><option value="session_start">เข้าเว็บไซต์</option><option value="session_end">ออกจากเว็บไซต์</option><option value="project_created">สร้าง Project</option></select><button onclick="renderAuditEvents()" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700">ค้นหา</button></div>
+          <div class="overflow-x-auto border rounded-2xl"><table class="w-full text-left text-xs min-w-[760px]"><thead class="bg-slate-50"><tr><th class="p-3">วันและเวลา</th><th class="p-3">อีเมล</th><th class="p-3">กิจกรรม</th><th class="p-3">รายละเอียด</th><th class="p-3">ระยะเวลา (วินาที)</th><th class="p-3">อุปกรณ์ / IP</th></tr></thead><tbody id="audit-events-body"><tr><td colspan="6" class="p-5 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
+        </div>
+        <div id="audit-tab-access" class="hidden space-y-3"><h3 class="font-bold text-base">รายการอีเมลที่อนุญาต</h3><p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">รายการนี้เป็นรายการกำกับดูแลในหน้า Admin เท่านั้น การบังคับสิทธิ์เข้าใช้งานจริงต้องย้ายการยืนยันตัวตนไปใช้ Firebase Authentication และ Security Rules ก่อน</p><div class="flex gap-2"><input id="audit-new-email" type="email" placeholder="name@example.com" class="border rounded-xl px-3 py-2 flex-1 min-w-0"/><button onclick="addAllowedAuditEmail()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white">เพิ่มอีเมล</button></div><div id="audit-access-list" class="space-y-2"></div></div>
+        <div id="audit-tab-settings" class="hidden space-y-3"><h3 class="font-bold text-base">การตั้งค่าการบันทึก</h3><label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50"><input type="checkbox" id="audit-setting-log-projects" checked> บันทึกการสร้าง Project</label><label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50"><input type="checkbox" id="audit-setting-log-sessions" checked> บันทึกการเข้าและออกจากเว็บไซต์</label><button onclick="saveAuditSettings()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white">บันทึกการตั้งค่า</button><p class="text-xs text-slate-500">เวลาใช้งานคำนวณจากเวลาที่เริ่ม Session ถึงเหตุการณ์ออกจากหน้าเว็บหรือปิดแท็บ การปิดเครื่อง/เบราว์เซอร์ฉับพลันอาจทำให้บันทึกเวลาออกไม่สำเร็จ</p></div>
+      </div>
+    </div>
+  </section>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
@@ -1438,6 +1468,7 @@
   <script src="js/15-calendar.js"></script>
   <script src="js/16-schedule.js"></script>
   <script src="js/17-backup-modal-helpers.js"></script>
+  <script src="js/18-settings-audit.js"></script>
 
 </body>
 </html>
